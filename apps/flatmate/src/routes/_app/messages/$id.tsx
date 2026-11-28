@@ -32,7 +32,7 @@ function Thread() {
     onError: e => toast.error(e.message),
   });
   const pending = send.isPending ? send.variables : null;
-  useEffect(() => end.current?.scrollIntoView({ behavior: 'smooth' }), [data.messages.length, pending]);
+  useEffect(() => { end.current?.scrollIntoView({ behavior: 'smooth' }); }, [data.messages.length, pending]);
   const o = data.other;
 
   return (

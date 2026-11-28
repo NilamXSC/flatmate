@@ -129,7 +129,7 @@ export type ProfilesRecordType = {
   choreSharing?: number;
   preferredGender?: "Any" | "Female" | "Male" | string;
   accommodation?: "Have a flat" | "Looking for a flat" | "Either" | string;
-  interests?: string[];
+  interests?: ("Yoga" | "Reading" | "Cooking" | "Gaming" | "Football" | "Music" | "Travel" | "Podcasts" | "Running" | "Startups" | "Coffee" | "Plants" | "Baking" | "Cricket" | "Coding" | "Anime" | "Sketching" | "Cycling" | "Finance" | "Chess" | "Movies" | "Dance" | "Brunch" | "Research" | "Badminton" | "Design" | "Photography" | "Parties" | "Writing" | "Tea" | "Trekking" | "Linux" | "Sleep" | string)[];
   discoverable?: boolean;
   notifyMatches?: boolean;
   notifyMessages?: boolean;
@@ -174,7 +174,7 @@ export type ProfilesRecordInput = {
   choreSharing: string | number | null;
   preferredGender: "Any" | "Female" | "Male" | string | null;
   accommodation: "Have a flat" | "Looking for a flat" | "Either" | string | null;
-  interests: string | string[] | null;
+  interests: "Yoga" | "Reading" | "Cooking" | "Gaming" | "Football" | "Music" | "Travel" | "Podcasts" | "Running" | "Startups" | "Coffee" | "Plants" | "Baking" | "Cricket" | "Coding" | "Anime" | "Sketching" | "Cycling" | "Finance" | "Chess" | "Movies" | "Dance" | "Brunch" | "Research" | "Badminton" | "Design" | "Photography" | "Parties" | "Writing" | "Tea" | "Trekking" | "Linux" | "Sleep" | string | ("Yoga" | "Reading" | "Cooking" | "Gaming" | "Football" | "Music" | "Travel" | "Podcasts" | "Running" | "Startups" | "Coffee" | "Plants" | "Baking" | "Cricket" | "Coding" | "Anime" | "Sketching" | "Cycling" | "Finance" | "Chess" | "Movies" | "Dance" | "Brunch" | "Research" | "Badminton" | "Design" | "Photography" | "Parties" | "Writing" | "Tea" | "Trekking" | "Linux" | "Sleep" | string)[] | null;
   discoverable: string | boolean | null;
   notifyMatches: string | boolean | null;
   notifyMessages: string | boolean | null;

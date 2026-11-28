@@ -425,7 +425,173 @@
             "name": "Interests",
             "type": "multiple_select",
             "template": {
-              "options": [],
+              "options": [
+                {
+                  "value": "135J",
+                  "label": "Yoga",
+                  "color": "purple"
+                },
+                {
+                  "value": "waK2",
+                  "label": "Reading",
+                  "color": "orange"
+                },
+                {
+                  "value": "euQV",
+                  "label": "Cooking",
+                  "color": "blue"
+                },
+                {
+                  "value": "kevh",
+                  "label": "Gaming",
+                  "color": "gray"
+                },
+                {
+                  "value": "3Ufg",
+                  "label": "Football",
+                  "color": "red"
+                },
+                {
+                  "value": "joQZ",
+                  "label": "Music",
+                  "color": "yellow"
+                },
+                {
+                  "value": "3vrs",
+                  "label": "Travel",
+                  "color": "green"
+                },
+                {
+                  "value": "j8iw",
+                  "label": "Podcasts",
+                  "color": "pink"
+                },
+                {
+                  "value": "9Rwa",
+                  "label": "Running",
+                  "color": "lime"
+                },
+                {
+                  "value": "6Hu7",
+                  "label": "Startups",
+                  "color": "tangerine"
+                },
+                {
+                  "value": "n922",
+                  "label": "Coffee",
+                  "color": "emerald"
+                },
+                {
+                  "value": "9mYi",
+                  "label": "Plants",
+                  "color": "sky"
+                },
+                {
+                  "value": "28M2",
+                  "label": "Baking",
+                  "color": "teal"
+                },
+                {
+                  "value": "pKor",
+                  "label": "Cricket",
+                  "color": "indigo"
+                },
+                {
+                  "value": "qXc8",
+                  "label": "Coding",
+                  "color": "cyan"
+                },
+                {
+                  "value": "aqE9",
+                  "label": "Anime",
+                  "color": "violet"
+                },
+                {
+                  "value": "tCmV",
+                  "label": "Sketching",
+                  "color": "fuchsia"
+                },
+                {
+                  "value": "3uLc",
+                  "label": "Cycling",
+                  "color": "orange"
+                },
+                {
+                  "value": "myEr",
+                  "label": "Finance",
+                  "color": "blue"
+                },
+                {
+                  "value": "dF5Y",
+                  "label": "Chess",
+                  "color": "gray"
+                },
+                {
+                  "value": "2b2a",
+                  "label": "Movies",
+                  "color": "red"
+                },
+                {
+                  "value": "bs6e",
+                  "label": "Dance",
+                  "color": "yellow"
+                },
+                {
+                  "value": "rbEz",
+                  "label": "Brunch",
+                  "color": "green"
+                },
+                {
+                  "value": "nGRB",
+                  "label": "Research",
+                  "color": "pink"
+                },
+                {
+                  "value": "adWB",
+                  "label": "Badminton",
+                  "color": "lime"
+                },
+                {
+                  "value": "1y7w",
+                  "label": "Design",
+                  "color": "tangerine"
+                },
+                {
+                  "value": "s5GC",
+                  "label": "Photography",
+                  "color": "emerald"
+                },
+                {
+                  "value": "8oUk",
+                  "label": "Parties",
+                  "color": "sky"
+                },
+                {
+                  "value": "xhq5",
+                  "label": "Writing",
+                  "color": "teal"
+                },
+                {
+                  "value": "cTU3",
+                  "label": "Tea",
+                  "color": "indigo"
+                },
+                {
+                  "value": "6jG2",
+                  "label": "Trekking",
+                  "color": "cyan"
+                },
+                {
+                  "value": "kZhj",
+                  "label": "Linux",
+                  "color": "violet"
+                },
+                {
+                  "value": "16Ez",
+                  "label": "Sleep",
+                  "color": "fuchsia"
+                }
+              ],
               "disableColors": false
             }
           }
