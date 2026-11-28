@@ -1,3 +1,776 @@
 {
-  "tables": []
+  "tables": [
+    {
+      "id": "tbGqoXkGjVR",
+      "sdkName": "profiles",
+      "name": "Profiles",
+      "primaryFieldId": "fq2hJ41PB8j",
+      "fields": [
+        {
+          "id": "fq2hJ41PB8j",
+          "sdkName": "name",
+          "definition": {
+            "name": "Name",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "f2Hw4oKPVy6",
+          "sdkName": "owner",
+          "definition": {
+            "name": "Owner",
+            "type": "user",
+            "template": {
+              "internalOnly": false,
+              "allowMultiple": false,
+              "deleteRowWhenUserDeleted": true
+            }
+          }
+        },
+        {
+          "id": "foaS2aDcCNc",
+          "sdkName": "isDemo",
+          "definition": {
+            "name": "Is Demo",
+            "type": "checkbox",
+            "template": {}
+          }
+        },
+        {
+          "id": "f5sqVaVJ91n",
+          "sdkName": "age",
+          "definition": {
+            "name": "Age",
+            "type": "number",
+            "template": {
+              "numberFormat": "local",
+              "decimalPlaces": 1
+            }
+          }
+        },
+        {
+          "id": "f6Dx5YX9a9k",
+          "sdkName": "gender",
+          "definition": {
+            "name": "Gender",
+            "type": "single_select",
+            "template": {
+              "options": [
+                {
+                  "value": "hgcY",
+                  "label": "Female",
+                  "color": "purple"
+                },
+                {
+                  "value": "2fVH",
+                  "label": "Male",
+                  "color": "orange"
+                },
+                {
+                  "value": "gYrG",
+                  "label": "Non-binary",
+                  "color": "blue"
+                }
+              ],
+              "disableColors": false
+            }
+          }
+        },
+        {
+          "id": "f2yWdZ1frJe",
+          "sdkName": "occupation",
+          "definition": {
+            "name": "Occupation",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "f8e2AsWtxaJ",
+          "sdkName": "city",
+          "definition": {
+            "name": "City",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "ffeL6BLEfN8",
+          "sdkName": "area",
+          "definition": {
+            "name": "Area",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "f8F5WLrBnk2",
+          "sdkName": "budgetMin",
+          "definition": {
+            "name": "Budget Min",
+            "type": "number",
+            "template": {
+              "numberFormat": "local",
+              "decimalPlaces": 1
+            }
+          }
+        },
+        {
+          "id": "fn7y9KWJa3n",
+          "sdkName": "budgetMax",
+          "definition": {
+            "name": "Budget Max",
+            "type": "number",
+            "template": {
+              "numberFormat": "local",
+              "decimalPlaces": 1
+            }
+          }
+        },
+        {
+          "id": "fhkvKyGvZsm",
+          "sdkName": "moveInDate",
+          "definition": {
+            "name": "Move In Date",
+            "type": "date",
+            "template": {
+              "dateFormat": "local"
+            }
+          }
+        },
+        {
+          "id": "f5JfNUN1f9Y",
+          "sdkName": "bio",
+          "definition": {
+            "name": "Bio",
+            "type": "long_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fq1pqKqx4Z5",
+          "sdkName": "photoUrl",
+          "definition": {
+            "name": "Photo Url",
+            "type": "url",
+            "template": {}
+          }
+        },
+        {
+          "id": "fb6RrsMWrCR",
+          "sdkName": "cleanliness",
+          "definition": {
+            "name": "Cleanliness",
+            "type": "number",
+            "template": {
+              "numberFormat": "local",
+              "decimalPlaces": 1
+            }
+          }
+        },
+        {
+          "id": "f23q5aM12s7",
+          "sdkName": "sleepSchedule",
+          "definition": {
+            "name": "Sleep Schedule",
+            "type": "single_select",
+            "template": {
+              "options": [
+                {
+                  "value": "8yUT",
+                  "label": "Early bird",
+                  "color": "purple"
+                },
+                {
+                  "value": "sbab",
+                  "label": "Flexible",
+                  "color": "orange"
+                },
+                {
+                  "value": "ikEP",
+                  "label": "Night owl",
+                  "color": "blue"
+                }
+              ],
+              "disableColors": false
+            }
+          }
+        },
+        {
+          "id": "f1dXMapt299",
+          "sdkName": "cooking",
+          "definition": {
+            "name": "Cooking",
+            "type": "single_select",
+            "template": {
+              "options": [
+                {
+                  "value": "eksz",
+                  "label": "Daily",
+                  "color": "purple"
+                },
+                {
+                  "value": "u75o",
+                  "label": "Sometimes",
+                  "color": "orange"
+                },
+                {
+                  "value": "a826",
+                  "label": "Rarely",
+                  "color": "blue"
+                }
+              ],
+              "disableColors": false
+            }
+          }
+        },
+        {
+          "id": "fowqVuT7XRy",
+          "sdkName": "diet",
+          "definition": {
+            "name": "Diet",
+            "type": "single_select",
+            "template": {
+              "options": [
+                {
+                  "value": "npBG",
+                  "label": "Vegetarian",
+                  "color": "purple"
+                },
+                {
+                  "value": "dxbH",
+                  "label": "Non-vegetarian",
+                  "color": "orange"
+                },
+                {
+                  "value": "rfjZ",
+                  "label": "Vegan",
+                  "color": "blue"
+                },
+                {
+                  "value": "mc2g",
+                  "label": "Eggetarian",
+                  "color": "gray"
+                }
+              ],
+              "disableColors": false
+            }
+          }
+        },
+        {
+          "id": "fozaaoj51H3",
+          "sdkName": "smoking",
+          "definition": {
+            "name": "Smoking",
+            "type": "single_select",
+            "template": {
+              "options": [
+                {
+                  "value": "qpqr",
+                  "label": "Never",
+                  "color": "purple"
+                },
+                {
+                  "value": "ssQH",
+                  "label": "Outside only",
+                  "color": "orange"
+                },
+                {
+                  "value": "toPs",
+                  "label": "Yes",
+                  "color": "blue"
+                }
+              ],
+              "disableColors": false
+            }
+          }
+        },
+        {
+          "id": "fifDKxGc4fS",
+          "sdkName": "drinking",
+          "definition": {
+            "name": "Drinking",
+            "type": "single_select",
+            "template": {
+              "options": [
+                {
+                  "value": "sYio",
+                  "label": "Never",
+                  "color": "purple"
+                },
+                {
+                  "value": "a8yX",
+                  "label": "Socially",
+                  "color": "orange"
+                },
+                {
+                  "value": "bkBk",
+                  "label": "Regularly",
+                  "color": "blue"
+                }
+              ],
+              "disableColors": false
+            }
+          }
+        },
+        {
+          "id": "fr8roaqZLq6",
+          "sdkName": "guests",
+          "definition": {
+            "name": "Guests",
+            "type": "number",
+            "template": {
+              "numberFormat": "local",
+              "decimalPlaces": 1
+            }
+          }
+        },
+        {
+          "id": "f59hzLhihfD",
+          "sdkName": "noiseTolerance",
+          "definition": {
+            "name": "Noise Tolerance",
+            "type": "number",
+            "template": {
+              "numberFormat": "local",
+              "decimalPlaces": 1
+            }
+          }
+        },
+        {
+          "id": "fiw2ZH2EXXC",
+          "sdkName": "privacy",
+          "definition": {
+            "name": "Privacy",
+            "type": "number",
+            "template": {
+              "numberFormat": "local",
+              "decimalPlaces": 1
+            }
+          }
+        },
+        {
+          "id": "f3WuAP7FdEg",
+          "sdkName": "choreSharing",
+          "definition": {
+            "name": "Chore Sharing",
+            "type": "number",
+            "template": {
+              "numberFormat": "local",
+              "decimalPlaces": 1
+            }
+          }
+        },
+        {
+          "id": "f4yLm2zJurz",
+          "sdkName": "preferredGender",
+          "definition": {
+            "name": "Preferred Gender",
+            "type": "single_select",
+            "template": {
+              "options": [
+                {
+                  "value": "oVXq",
+                  "label": "Any",
+                  "color": "purple"
+                },
+                {
+                  "value": "gnWu",
+                  "label": "Female",
+                  "color": "orange"
+                },
+                {
+                  "value": "xq3g",
+                  "label": "Male",
+                  "color": "blue"
+                }
+              ],
+              "disableColors": false
+            }
+          }
+        },
+        {
+          "id": "f68uMyi9gQg",
+          "sdkName": "accommodation",
+          "definition": {
+            "name": "Accommodation",
+            "type": "single_select",
+            "template": {
+              "options": [
+                {
+                  "value": "7KyX",
+                  "label": "Have a flat",
+                  "color": "purple"
+                },
+                {
+                  "value": "2j1Q",
+                  "label": "Looking for a flat",
+                  "color": "orange"
+                },
+                {
+                  "value": "ftoN",
+                  "label": "Either",
+                  "color": "blue"
+                }
+              ],
+              "disableColors": false
+            }
+          }
+        },
+        {
+          "id": "fvVyWUNUELH",
+          "sdkName": "interests",
+          "definition": {
+            "name": "Interests",
+            "type": "multiple_select",
+            "template": {
+              "options": [],
+              "disableColors": false
+            }
+          }
+        },
+        {
+          "id": "ftpkmuaEmzj",
+          "sdkName": "discoverable",
+          "definition": {
+            "name": "Discoverable",
+            "type": "checkbox",
+            "template": {
+              "defaultValue": true
+            }
+          }
+        },
+        {
+          "id": "fdmyHAhvExc",
+          "sdkName": "notifyMatches",
+          "definition": {
+            "name": "Notify Matches",
+            "type": "checkbox",
+            "template": {
+              "defaultValue": true
+            }
+          }
+        },
+        {
+          "id": "fkzyrN1DTMT",
+          "sdkName": "notifyMessages",
+          "definition": {
+            "name": "Notify Messages",
+            "type": "checkbox",
+            "template": {
+              "defaultValue": true
+            }
+          }
+        },
+        {
+          "id": "fgAt9bjkkGd",
+          "sdkName": "swipes",
+          "definition": {
+            "name": "Swipes",
+            "type": "linked_record",
+            "template": {
+              "tableId": "t5MHGh3rYfJ",
+              "isInverse": true,
+              "allowMultiple": true,
+              "inverseFieldId": "f5qTm5gr5Jr"
+            }
+          }
+        },
+        {
+          "id": "frUV2naGWxn",
+          "sdkName": "swipes1",
+          "definition": {
+            "name": "Swipes (1)",
+            "type": "linked_record",
+            "template": {
+              "tableId": "t5MHGh3rYfJ",
+              "isInverse": true,
+              "allowMultiple": true,
+              "inverseFieldId": "fksng8FGB1w"
+            }
+          }
+        },
+        {
+          "id": "fo5HEVjsL5m",
+          "sdkName": "messages",
+          "definition": {
+            "name": "Messages",
+            "type": "linked_record",
+            "template": {
+              "tableId": "tbHfmGvM1x2",
+              "isInverse": true,
+              "allowMultiple": true,
+              "inverseFieldId": "fv75bZqPe83"
+            }
+          }
+        },
+        {
+          "id": "ftjBhJc8rkm",
+          "sdkName": "messages1",
+          "definition": {
+            "name": "Messages (1)",
+            "type": "linked_record",
+            "template": {
+              "tableId": "tbHfmGvM1x2",
+              "isInverse": true,
+              "allowMultiple": true,
+              "inverseFieldId": "fuMRF8nnBB7"
+            }
+          }
+        },
+        {
+          "id": "frBK3teQmqM",
+          "sdkName": "reports",
+          "definition": {
+            "name": "Reports",
+            "type": "linked_record",
+            "template": {
+              "tableId": "tiYvL5sXHC1",
+              "isInverse": true,
+              "allowMultiple": true,
+              "inverseFieldId": "fnc4aN9gLhD"
+            }
+          }
+        },
+        {
+          "id": "fjbrDN9xwY5",
+          "sdkName": "reports1",
+          "definition": {
+            "name": "Reports (1)",
+            "type": "linked_record",
+            "template": {
+              "tableId": "tiYvL5sXHC1",
+              "isInverse": true,
+              "allowMultiple": true,
+              "inverseFieldId": "fvgxL7XYagd"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "t5MHGh3rYfJ",
+      "sdkName": "swipes",
+      "name": "Swipes",
+      "primaryFieldId": "fwsYwNCbPe3",
+      "fields": [
+        {
+          "id": "fwsYwNCbPe3",
+          "sdkName": "key",
+          "definition": {
+            "name": "Key",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "f5qTm5gr5Jr",
+          "sdkName": "fromProfile",
+          "definition": {
+            "name": "From Profile",
+            "type": "linked_record",
+            "template": {
+              "tableId": "tbGqoXkGjVR",
+              "isInverse": false,
+              "allowMultiple": true,
+              "inverseFieldId": "fgAt9bjkkGd"
+            }
+          }
+        },
+        {
+          "id": "fksng8FGB1w",
+          "sdkName": "toProfile",
+          "definition": {
+            "name": "To Profile",
+            "type": "linked_record",
+            "template": {
+              "tableId": "tbGqoXkGjVR",
+              "isInverse": false,
+              "allowMultiple": true,
+              "inverseFieldId": "frUV2naGWxn"
+            }
+          }
+        },
+        {
+          "id": "f4aDgpyavKb",
+          "sdkName": "action",
+          "definition": {
+            "name": "Action",
+            "type": "single_select",
+            "template": {
+              "options": [
+                {
+                  "value": "t2MD",
+                  "label": "Like",
+                  "color": "purple"
+                },
+                {
+                  "value": "c9U6",
+                  "label": "Pass",
+                  "color": "orange"
+                },
+                {
+                  "value": "q1bY",
+                  "label": "Block",
+                  "color": "blue"
+                }
+              ],
+              "disableColors": false
+            }
+          }
+        },
+        {
+          "id": "fxmQCUnceJQ",
+          "sdkName": "createdAt",
+          "definition": {
+            "name": "Created At",
+            "type": "created_at",
+            "template": {
+              "timezone": "",
+              "dateFormat": "local",
+              "timeFormat": "12h",
+              "displayTimeZone": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "tbHfmGvM1x2",
+      "sdkName": "messages",
+      "name": "Messages",
+      "primaryFieldId": "f25ww8quB2T",
+      "fields": [
+        {
+          "id": "f25ww8quB2T",
+          "sdkName": "body",
+          "definition": {
+            "name": "Body",
+            "type": "long_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "f1Mk6UPBF5m",
+          "sdkName": "conversationKey",
+          "definition": {
+            "name": "Conversation Key",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fv75bZqPe83",
+          "sdkName": "sender",
+          "definition": {
+            "name": "Sender",
+            "type": "linked_record",
+            "template": {
+              "tableId": "tbGqoXkGjVR",
+              "isInverse": false,
+              "allowMultiple": true,
+              "inverseFieldId": "fo5HEVjsL5m"
+            }
+          }
+        },
+        {
+          "id": "fuMRF8nnBB7",
+          "sdkName": "recipient",
+          "definition": {
+            "name": "Recipient",
+            "type": "linked_record",
+            "template": {
+              "tableId": "tbGqoXkGjVR",
+              "isInverse": false,
+              "allowMultiple": true,
+              "inverseFieldId": "ftjBhJc8rkm"
+            }
+          }
+        },
+        {
+          "id": "f5DjwLdC6xS",
+          "sdkName": "read",
+          "definition": {
+            "name": "Read",
+            "type": "checkbox",
+            "template": {}
+          }
+        },
+        {
+          "id": "f1FaKhAbk96",
+          "sdkName": "sentAt",
+          "definition": {
+            "name": "Sent At",
+            "type": "created_at",
+            "template": {
+              "timezone": "",
+              "dateFormat": "local",
+              "timeFormat": "12h",
+              "displayTimeZone": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "tiYvL5sXHC1",
+      "sdkName": "reports",
+      "name": "Reports",
+      "primaryFieldId": "fnetX2jxt8m",
+      "fields": [
+        {
+          "id": "fnetX2jxt8m",
+          "sdkName": "reason",
+          "definition": {
+            "name": "Reason",
+            "type": "long_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fnc4aN9gLhD",
+          "sdkName": "reporter",
+          "definition": {
+            "name": "Reporter",
+            "type": "linked_record",
+            "template": {
+              "tableId": "tbGqoXkGjVR",
+              "isInverse": false,
+              "allowMultiple": true,
+              "inverseFieldId": "frBK3teQmqM"
+            }
+          }
+        },
+        {
+          "id": "fvgxL7XYagd",
+          "sdkName": "reportedProfile",
+          "definition": {
+            "name": "Reported Profile",
+            "type": "linked_record",
+            "template": {
+              "tableId": "tbGqoXkGjVR",
+              "isInverse": false,
+              "allowMultiple": true,
+              "inverseFieldId": "fjbrDN9xwY5"
+            }
+          }
+        },
+        {
+          "id": "feHhKjSrRsd",
+          "sdkName": "createdAt",
+          "definition": {
+            "name": "Created At",
+            "type": "created_at",
+            "template": {
+              "timezone": "",
+              "dateFormat": "local",
+              "timeFormat": "12h",
+              "displayTimeZone": false
+            }
+          }
+        }
+      ]
+    }
+  ]
 }
