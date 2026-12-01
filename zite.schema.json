@@ -712,6 +712,95 @@
               "inverseFieldId": "fvgxL7XYagd"
             }
           }
+        },
+        {
+          "id": "fwBwZXYpQpV",
+          "sdkName": "username",
+          "definition": {
+            "name": "Username",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fu3ygnGKxf6",
+          "sdkName": "dateOfBirth",
+          "definition": {
+            "name": "Date Of Birth",
+            "type": "date",
+            "template": {
+              "dateFormat": "local"
+            }
+          }
+        },
+        {
+          "id": "frmLJhZrJKk",
+          "sdkName": "details",
+          "definition": {
+            "name": "Details",
+            "type": "long_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fpnjAyCAMev",
+          "sdkName": "settingsJson",
+          "definition": {
+            "name": "Settings Json",
+            "type": "long_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fx9PztkXwpW",
+          "sdkName": "published",
+          "definition": {
+            "name": "Published",
+            "type": "checkbox",
+            "template": {}
+          }
+        },
+        {
+          "id": "f8tYJf5ZUNM",
+          "sdkName": "lastActiveAt",
+          "definition": {
+            "name": "Last Active At",
+            "type": "datetime",
+            "template": {
+              "timezone": "",
+              "dateFormat": "local",
+              "timeFormat": "12h",
+              "displayTimeZone": false
+            }
+          }
+        },
+        {
+          "id": "f87CaoM8sev",
+          "sdkName": "termsAcceptedAt",
+          "definition": {
+            "name": "Terms Accepted At",
+            "type": "datetime",
+            "template": {
+              "timezone": "",
+              "dateFormat": "local",
+              "timeFormat": "12h",
+              "displayTimeZone": false
+            }
+          }
+        },
+        {
+          "id": "fdjypSR3VoF",
+          "sdkName": "verifications",
+          "definition": {
+            "name": "Verifications",
+            "type": "linked_record",
+            "template": {
+              "tableId": "t3VAQBssxVz",
+              "isInverse": true,
+              "allowMultiple": true,
+              "inverseFieldId": "fuLnPmorSJD"
+            }
+          }
         }
       ]
     },
@@ -876,6 +965,20 @@
               "displayTimeZone": false
             }
           }
+        },
+        {
+          "id": "f6bzfUyYe9E",
+          "sdkName": "displayTime",
+          "definition": {
+            "name": "Display Time",
+            "type": "datetime",
+            "template": {
+              "timezone": "",
+              "dateFormat": "local",
+              "timeFormat": "12h",
+              "displayTimeZone": false
+            }
+          }
         }
       ]
     },
@@ -927,6 +1030,196 @@
           "sdkName": "createdAt",
           "definition": {
             "name": "Created At",
+            "type": "created_at",
+            "template": {
+              "timezone": "",
+              "dateFormat": "local",
+              "timeFormat": "12h",
+              "displayTimeZone": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "t3VAQBssxVz",
+      "sdkName": "verifications",
+      "name": "Verifications",
+      "primaryFieldId": "fdRP8kuytAE",
+      "fields": [
+        {
+          "id": "fdRP8kuytAE",
+          "sdkName": "label",
+          "definition": {
+            "name": "Label",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fuLnPmorSJD",
+          "sdkName": "profile",
+          "definition": {
+            "name": "Profile",
+            "type": "linked_record",
+            "template": {
+              "tableId": "tbGqoXkGjVR",
+              "isInverse": false,
+              "allowMultiple": true,
+              "inverseFieldId": "fdjypSR3VoF"
+            }
+          }
+        },
+        {
+          "id": "fc8Md8k4MN7",
+          "sdkName": "kind",
+          "definition": {
+            "name": "Kind",
+            "type": "single_select",
+            "template": {
+              "options": [
+                {
+                  "value": "aEQK",
+                  "label": "Email",
+                  "color": "purple"
+                },
+                {
+                  "value": "98cH",
+                  "label": "Phone",
+                  "color": "orange"
+                },
+                {
+                  "value": "prAr",
+                  "label": "Identity",
+                  "color": "blue"
+                },
+                {
+                  "value": "3gSm",
+                  "label": "Address",
+                  "color": "gray"
+                },
+                {
+                  "value": "nyGX",
+                  "label": "Selfie",
+                  "color": "red"
+                },
+                {
+                  "value": "vCto",
+                  "label": "Background",
+                  "color": "yellow"
+                }
+              ],
+              "disableColors": false
+            }
+          }
+        },
+        {
+          "id": "f8xFrzZoJUs",
+          "sdkName": "status",
+          "definition": {
+            "name": "Status",
+            "type": "single_select",
+            "template": {
+              "options": [
+                {
+                  "value": "trGg",
+                  "label": "Not Started",
+                  "color": "purple"
+                },
+                {
+                  "value": "eqLe",
+                  "label": "Submitted",
+                  "color": "orange"
+                },
+                {
+                  "value": "3HUh",
+                  "label": "Under Review",
+                  "color": "blue"
+                },
+                {
+                  "value": "5s2Q",
+                  "label": "Verified",
+                  "color": "gray"
+                },
+                {
+                  "value": "p5KF",
+                  "label": "Rejected",
+                  "color": "red"
+                },
+                {
+                  "value": "dXzt",
+                  "label": "Resubmission Required",
+                  "color": "yellow"
+                }
+              ],
+              "disableColors": false
+            }
+          }
+        },
+        {
+          "id": "fqkimHWcuwm",
+          "sdkName": "documentType",
+          "definition": {
+            "name": "Document Type",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fn3weDre6jv",
+          "sdkName": "maskedReference",
+          "definition": {
+            "name": "Masked Reference",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "f7dTxN7KWB7",
+          "sdkName": "evidence",
+          "definition": {
+            "name": "Evidence",
+            "type": "attachments",
+            "template": {}
+          }
+        },
+        {
+          "id": "fbbwHQgS5BK",
+          "sdkName": "consentGivenAt",
+          "definition": {
+            "name": "Consent Given At",
+            "type": "datetime",
+            "template": {
+              "timezone": "",
+              "dateFormat": "local",
+              "timeFormat": "12h",
+              "displayTimeZone": false
+            }
+          }
+        },
+        {
+          "id": "fu5dGz2otKE",
+          "sdkName": "reviewerNote",
+          "definition": {
+            "name": "Reviewer Note",
+            "type": "long_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fux99zjWfgE",
+          "sdkName": "showOnProfile",
+          "definition": {
+            "name": "Show On Profile",
+            "type": "checkbox",
+            "template": {}
+          }
+        },
+        {
+          "id": "fcfoxxiA3NX",
+          "sdkName": "submittedAt",
+          "definition": {
+            "name": "Submitted At",
             "type": "created_at",
             "template": {
               "timezone": "",

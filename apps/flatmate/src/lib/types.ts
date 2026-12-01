@@ -1,4 +1,5 @@
 import type { Compatibility } from './compat';
+import type { Details } from './details';
 
 export type ProfileView = {
   id: string;
@@ -27,6 +28,11 @@ export type ProfileView = {
   accommodation: string;
   interests: string[];
   isDemo: boolean;
+  username: string;
+  details: Details;
+  verifiedBadges: string[];
+  lastActiveAt: string | null;
+  photoHidden: boolean;
 };
 
 export type ProfileCard = ProfileView & { compat: Compatibility | null };

@@ -1,12 +1,13 @@
 import { Link, useRouterState } from '@tanstack/react-router';
 import { useQuery } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
-import { Bell, Heart, Home, LayoutDashboard, LogOut, MessageCircle, Search, Settings, User } from 'lucide-react';
+import { Bell, Heart, Home, LayoutDashboard, LogOut, MessageCircle, Search, Settings, ShieldCheck, User } from 'lucide-react';
+import { motion, useReducedMotion } from 'framer-motion';
 import { logout } from 'zitejs/auth';
 import { cn } from '@project/components/lib/utils';
 import { Avatar, AvatarFallback, AvatarImage } from '@project/components/ui/avatar';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@project/components/ui/dropdown-menu';
-import { Logo } from './Logo';
+import { Logo, LogoMark } from './Logo';
 import { dashboardQuery, meQuery } from '../lib/queries';
 
 const NAV = [
@@ -19,7 +20,7 @@ const NAV = [
 
 const TITLES: Record<string, string> = {
   dashboard: 'Dashboard', discover: 'Discover', matches: 'Matches', messages: 'Messages',
-  profile: 'My Profile', settings: 'Settings', people: 'Profile',
+  profile: 'My Profile', settings: 'Settings', people: 'Profile', verification: 'Trust & Verification',
 };
 
 export function AppShell({ children }: { children: ReactNode }) {
@@ -28,23 +29,23 @@ export function AppShell({ children }: { children: ReactNode }) {
   const title = TITLES[path.split('/')[1] ?? ''] ?? 'Flatmate';
   return (
     <div className="min-h-dvh bg-background">
-      <aside className="fixed inset-y-0 left-0 hidden w-64 flex-col border-r bg-card px-4 py-6 md:flex">
-        <Link to="/dashboard" className="px-2"><Logo /></Link>
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-20 flex-col border-r bg-card px-3 py-6 md:flex lg:w-64 lg:px-4">
+        <Link to="/dashboard" className="px-2" aria-label="Flatmate home"><span className="lg:hidden"><LogoMark /></span><span className="hidden lg:inline"><Logo /></span></Link>
         <nav className="mt-10 flex flex-1 flex-col gap-1">
-          {[...NAV, { to: '/settings', label: 'Settings', icon: Settings } as const].map(n => (
-            <Link key={n.to} to={n.to} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+          {[...NAV, { to: '/verification', label: 'Verification', icon: ShieldCheck } as const, { to: '/settings', label: 'Settings', icon: Settings } as const].map(n => (
+            <Link key={n.to} to={n.to} title={n.label} className="relative flex items-center justify-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:justify-start"
               activeProps={{ className: '!bg-secondary !text-primary' }}>
-              <n.icon className="h-[18px] w-[18px]" /> {n.label}
+              <n.icon className="h-5 w-5 shrink-0 lg:h-[18px] lg:w-[18px]" /> <span className="sr-only lg:not-sr-only">{n.label}</span>
               {n.to === '/messages' && <UnreadDot />}
             </Link>
           ))}
         </nav>
-        <div className="rounded-2xl bg-primary p-4 text-primary-foreground">
+        <div className="hidden rounded-2xl bg-primary p-4 text-primary-foreground lg:block">
           <p className="text-sm font-bold">More than a shared rent.</p>
           <p className="mt-1 text-xs opacity-80">A shared understanding.</p>
         </div>
       </aside>
-      <div className="md:pl-64">
+      <div className="md:pl-20 lg:pl-64">
         <header className={cn('sticky top-0 z-30 flex h-14 items-center justify-between border-b bg-background/85 px-4 backdrop-blur md:h-16 md:px-8', inChat && 'hidden md:flex')}>
           <h1 className="text-lg font-extrabold tracking-tight md:text-xl">
             <span className="md:hidden"><Logo /></span>
@@ -52,7 +53,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </h1>
           <TopActions />
         </header>
-        <main className={cn('mx-auto max-w-6xl px-4 pb-28 pt-5 md:px-8 md:pb-10 md:pt-8', inChat && 'max-w-none p-0 pb-0 md:px-8 md:pb-8 md:pt-8')}>{children}</main>
+        <main className={cn('mx-auto max-w-6xl px-4 pb-[calc(6rem+env(safe-area-inset-bottom))] 2xl:max-w-7xl pt-5 md:px-8 md:pb-10 md:pt-8', inChat && 'max-w-none p-0 pb-0 md:px-8 md:pb-8 md:pt-8 2xl:max-w-7xl')}><PageFade>{children}</PageFade></main>
       </div>
       {!inChat && <BottomNav />}
     </div>
@@ -62,23 +63,27 @@ export function AppShell({ children }: { children: ReactNode }) {
 function UnreadDot() {
   const { data } = useQuery({ ...dashboardQuery, refetchInterval: 10000 });
   if (!data?.unread) return null;
-  return <span className="ml-auto rounded-full bg-accent px-2 text-xs font-bold text-accent-foreground">{data.unread}</span>;
+  return <span className="absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full bg-accent lg:static lg:ml-auto lg:h-auto lg:w-auto lg:px-2 lg:text-xs lg:font-bold lg:text-accent-foreground"><span className="sr-only lg:not-sr-only">{data.unread}</span></span>;
 }
 
 function TopActions() {
   const { data: me } = useQuery(meQuery);
   const { data: dash } = useQuery(dashboardQuery);
-  const count = (dash?.likedMe ?? 0) + (dash?.unread ?? 0);
+  const likes = me?.settings.notifyLikes === false ? 0 : (dash?.likedMe ?? 0);
+  const unread = me?.notifyMessages === false ? 0 : (dash?.unread ?? 0);
+  const count = likes + unread;
   return (
     <div className="flex items-center gap-2">
       <DropdownMenu>
-        <DropdownMenuTrigger className="relative grid h-10 w-10 place-items-center rounded-full hover:bg-muted" aria-label="Notifications">
+        <DropdownMenuTrigger aria-label={`Notifications${count ? `, ${count} new` : ''}`} className="relative grid h-10 w-10 place-items-center rounded-full hover:bg-muted">
           <Bell className="h-5 w-5" />
           {count > 0 && <span className="absolute right-2 top-2 h-2.5 w-2.5 rounded-full bg-accent ring-2 ring-background" />}
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-64">
-          <DropdownMenuItem asChild><Link to="/matches">{dash?.likedMe ?? 0} people liked you</Link></DropdownMenuItem>
-          <DropdownMenuItem asChild><Link to="/messages">{dash?.unread ?? 0} unread messages</Link></DropdownMenuItem>
+          {me?.settings.notifyLikes !== false && <DropdownMenuItem asChild><Link to="/matches">{likes} {likes === 1 ? 'person' : 'people'} liked you</Link></DropdownMenuItem>}
+          {me?.notifyMessages !== false && <DropdownMenuItem asChild><Link to="/messages">{unread} unread messages</Link></DropdownMenuItem>}
+          {me?.notifyMatches !== false && <DropdownMenuItem asChild><Link to="/matches">{dash?.matches ?? 0} matches</Link></DropdownMenuItem>}
+          {count === 0 && <p className="px-2 py-1.5 text-sm text-muted-foreground">You're all caught up</p>}
         </DropdownMenuContent>
       </DropdownMenu>
       <DropdownMenu>
@@ -87,6 +92,7 @@ function TopActions() {
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           <DropdownMenuItem asChild><Link to="/profile">My profile</Link></DropdownMenuItem>
+          <DropdownMenuItem asChild><Link to="/verification">Trust & Verification</Link></DropdownMenuItem>
           <DropdownMenuItem asChild><Link to="/settings">Settings</Link></DropdownMenuItem>
           <DropdownMenuItem onClick={() => logout()}><LogOut className="mr-2 h-4 w-4" />Sign out</DropdownMenuItem>
         </DropdownMenuContent>
@@ -97,10 +103,10 @@ function TopActions() {
 
 function BottomNav() {
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-40 border-t bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
+    <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-40 border-t bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
       <div className="grid grid-cols-5">
         {NAV.map(n => (
-          <Link key={n.to} to={n.to} className="flex flex-col items-center gap-1 py-2.5 text-[11px] font-semibold text-muted-foreground"
+          <Link key={n.to} to={n.to} className="flex min-h-14 flex-col items-center justify-center gap-1 py-2 text-[11px] font-semibold text-muted-foreground transition-transform active:scale-90"
             activeProps={{ className: '!text-primary' }}>
             <n.mIcon className="h-6 w-6" />
             {n.mobile}
@@ -108,5 +114,15 @@ function BottomNav() {
         ))}
       </div>
     </nav>
+  );
+}
+
+function PageFade({ children }: { children: ReactNode }) {
+  const section = useRouterState({ select: s => s.location.pathname.split('/')[1] });
+  const reduce = useReducedMotion();
+  return (
+    <motion.div key={section} initial={reduce ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25, ease: 'easeOut' }}>
+      {children}
+    </motion.div>
   );
 }

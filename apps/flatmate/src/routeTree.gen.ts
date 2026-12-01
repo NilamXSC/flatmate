@@ -18,6 +18,7 @@ import { Route as AppMessagesRouteImport } from './routes/_app/messages'
 import { Route as AppOnboardingRouteImport } from './routes/_app/onboarding'
 import { Route as AppProfileRouteImport } from './routes/_app/profile'
 import { Route as AppSettingsRouteImport } from './routes/_app/settings'
+import { Route as AppVerificationRouteImport } from './routes/_app/verification'
 import { Route as AppMessagesIndexRouteImport } from './routes/_app/messages/index'
 import { Route as AppMessagesIdRouteImport } from './routes/_app/messages/$id'
 import { Route as AppPeopleIdRouteImport } from './routes/_app/people/$id'
@@ -66,6 +67,11 @@ const AppSettingsRoute = AppSettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => AppRoute,
 } as any)
+const AppVerificationRoute = AppVerificationRouteImport.update({
+  id: '/verification',
+  path: '/verification',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppMessagesIndexRoute = AppMessagesIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -91,6 +97,7 @@ export interface FileRoutesByFullPath {
   '/onboarding': typeof AppOnboardingRoute
   '/profile': typeof AppProfileRoute
   '/settings': typeof AppSettingsRoute
+  '/verification': typeof AppVerificationRoute
   '/messages/$id': typeof AppMessagesIdRoute
   '/people/$id': typeof AppPeopleIdRoute
   '/messages/': typeof AppMessagesIndexRoute
@@ -103,6 +110,7 @@ export interface FileRoutesByTo {
   '/onboarding': typeof AppOnboardingRoute
   '/profile': typeof AppProfileRoute
   '/settings': typeof AppSettingsRoute
+  '/verification': typeof AppVerificationRoute
   '/messages/$id': typeof AppMessagesIdRoute
   '/people/$id': typeof AppPeopleIdRoute
   '/messages': typeof AppMessagesIndexRoute
@@ -118,6 +126,7 @@ export interface FileRoutesById {
   '/_app/onboarding': typeof AppOnboardingRoute
   '/_app/profile': typeof AppProfileRoute
   '/_app/settings': typeof AppSettingsRoute
+  '/_app/verification': typeof AppVerificationRoute
   '/_app/messages/$id': typeof AppMessagesIdRoute
   '/_app/people/$id': typeof AppPeopleIdRoute
   '/_app/messages/': typeof AppMessagesIndexRoute
@@ -133,6 +142,7 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/profile'
     | '/settings'
+    | '/verification'
     | '/messages/$id'
     | '/people/$id'
     | '/messages/'
@@ -145,6 +155,7 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/profile'
     | '/settings'
+    | '/verification'
     | '/messages/$id'
     | '/people/$id'
     | '/messages'
@@ -159,6 +170,7 @@ export interface FileRouteTypes {
     | '/_app/onboarding'
     | '/_app/profile'
     | '/_app/settings'
+    | '/_app/verification'
     | '/_app/messages/$id'
     | '/_app/people/$id'
     | '/_app/messages/'
@@ -234,6 +246,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSettingsRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/verification': {
+      id: '/_app/verification'
+      path: '/verification'
+      fullPath: '/verification'
+      preLoaderRoute: typeof AppVerificationRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/messages/': {
       id: '/_app/messages/'
       path: '/'
@@ -280,6 +299,7 @@ interface AppRouteChildren {
   AppOnboardingRoute: typeof AppOnboardingRoute
   AppProfileRoute: typeof AppProfileRoute
   AppSettingsRoute: typeof AppSettingsRoute
+  AppVerificationRoute: typeof AppVerificationRoute
   AppPeopleIdRoute: typeof AppPeopleIdRoute
 }
 
@@ -291,6 +311,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppOnboardingRoute: AppOnboardingRoute,
   AppProfileRoute: AppProfileRoute,
   AppSettingsRoute: AppSettingsRoute,
+  AppVerificationRoute: AppVerificationRoute,
   AppPeopleIdRoute: AppPeopleIdRoute,
 }
 

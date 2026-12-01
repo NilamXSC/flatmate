@@ -67,6 +67,7 @@
 //   "ProfilesSwipes" — columns: "profilesId", "swipesId" (joins "Profiles" and "Swipes")
 //   "MessagesProfiles" — columns: "messagesId", "profilesId" (joins "Messages" and "Profiles")
 //   "ProfilesReports" — columns: "profilesId", "reportsId" (joins "Profiles" and "Reports")
+//   "ProfilesVerifications" — columns: "profilesId", "verificationsId" (joins "Profiles" and "Verifications")
 import { createTableClient, createSqlClient, createAuthClient } from 'zitejs/runtime';
 
 /** An attachment as returned when reading a record. */
@@ -145,6 +146,18 @@ export type ProfilesRecordType = {
   reports?: string | string[];
   /** Links to reports ("Reports"). "Reports (1)" */
   reports1?: string | string[];
+  username?: string;
+  /** "Date Of Birth". Date-only field (YYYY-MM-DD string), null when unset, display as "local" format */
+  dateOfBirth?: string;
+  details?: string;
+  settingsJson?: string;
+  published?: boolean;
+  /** "Last Active At". Date+time field (ISO 8601 timestamp), null when unset, date: "local" format, time: 12h */
+  lastActiveAt?: string;
+  /** "Terms Accepted At". Date+time field (ISO 8601 timestamp), null when unset, date: "local" format, time: 12h */
+  termsAcceptedAt?: string;
+  /** Links to verifications ("Verifications"). "Verifications" */
+  verifications?: string | string[];
 };
 
 /** What you may write when creating or updating a record in the "Profiles" table. */
@@ -184,6 +197,14 @@ export type ProfilesRecordInput = {
   messages1: string | string[] | null;
   reports: string | string[] | null;
   reports1: string | string[] | null;
+  username: string | null;
+  dateOfBirth: string | Date | null;
+  details: string | null;
+  settingsJson: string | null;
+  published: string | boolean | null;
+  lastActiveAt: string | Date | null;
+  termsAcceptedAt: string | Date | null;
+  verifications: string | string[] | null;
 };
 
 /** A record in the "Swipes" table, as it is read back. */
@@ -221,6 +242,8 @@ export type MessagesRecordType = {
   read?: boolean;
   /** Read-only. "Sent At". Auto-set when record was created (ISO 8601) */
   sentAt?: string;
+  /** "Display Time". Date+time field (ISO 8601 timestamp), null when unset, date: "local" format, time: 12h */
+  displayTime?: string;
 };
 
 /** What you may write when creating or updating a record in the "Messages" table. */
@@ -230,6 +253,7 @@ export type MessagesRecordInput = {
   sender: string | string[] | null;
   recipient: string | string[] | null;
   read: string | boolean | null;
+  displayTime: string | Date | null;
 };
 
 /** A record in the "Reports" table, as it is read back. */
@@ -252,6 +276,40 @@ export type ReportsRecordInput = {
   reportedProfile: string | string[] | null;
 };
 
+/** A record in the "Verifications" table, as it is read back. */
+export type VerificationsRecordType = {
+  id: string;
+  /** Primary field. "Label" */
+  label?: string;
+  /** Links to profiles ("Profiles"). "Profile" */
+  profile?: string | string[];
+  kind?: "Email" | "Phone" | "Identity" | "Address" | "Selfie" | "Background" | string;
+  status?: "Not Started" | "Submitted" | "Under Review" | "Verified" | "Rejected" | "Resubmission Required" | string;
+  documentType?: string;
+  maskedReference?: string;
+  evidence?: ZiteAttachment[];
+  /** "Consent Given At". Date+time field (ISO 8601 timestamp), null when unset, date: "local" format, time: 12h */
+  consentGivenAt?: string;
+  reviewerNote?: string;
+  showOnProfile?: boolean;
+  /** Read-only. "Submitted At". Auto-set when record was created (ISO 8601) */
+  submittedAt?: string;
+};
+
+/** What you may write when creating or updating a record in the "Verifications" table. */
+export type VerificationsRecordInput = {
+  label: string | null;
+  profile: string | string[] | null;
+  kind: "Email" | "Phone" | "Identity" | "Address" | "Selfie" | "Background" | string | null;
+  status: "Not Started" | "Submitted" | "Under Review" | "Verified" | "Rejected" | "Resubmission Required" | string | null;
+  documentType: string | null;
+  maskedReference: string | null;
+  evidence: ZiteAttachmentInput[] | ZiteAttachmentInput | null;
+  consentGivenAt: string | Date | null;
+  reviewerNote: string | null;
+  showOnProfile: string | boolean | null;
+};
+
 export interface ZiteAuthUser {
   id: string;
   name: string;
@@ -266,6 +324,7 @@ export const zite = {
   swipes: createTableClient<SwipesRecordType, SwipesRecordInput>('Swipes'), // "Swipes"
   messages: createTableClient<MessagesRecordType, MessagesRecordInput>('Messages'), // "Messages"
   reports: createTableClient<ReportsRecordType, ReportsRecordInput>('Reports'), // "Reports"
+  verifications: createTableClient<VerificationsRecordType, VerificationsRecordInput>('Verifications'), // "Verifications"
   sql: createSqlClient(),
   auth: createAuthClient<ZiteAuthUser>(),
 };

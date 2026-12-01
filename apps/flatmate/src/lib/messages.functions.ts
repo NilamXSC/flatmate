@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { signedInFn, ZiteError } from 'zitejs/start';
 import { zite } from 'zitejs/db';
 import { pairKey } from './compat';
-import { assertMatched, first, requireMe, toCard } from './flatmate.server';
+import { assertMatched, first, requireMe, toCard, touch } from './flatmate.server';
 
 const DEMO_REPLIES = [
   'Hey! Great to match with you 😊 What area are you hoping to live in?',
@@ -19,20 +19,28 @@ export const getThread = signedInFn({ method: 'GET', description: 'Loads a conve
     const other = await zite.profiles.findOne({ id: data.id });
     if (!other) throw new ZiteError('NOT_FOUND', 'Conversation not found');
     await assertMatched(me.id, other.id);
-    const { records } = await zite.messages.findAll({
+    const { records: raw } = await zite.messages.findAll({
       filters: { conversationKey: pairKey(me.id, other.id) },
-      sort: [{ field: 'sentAt', direction: 'asc' }],
       limit: 1000,
     });
+    const now = new Date().toISOString();
+    const at = (m: (typeof raw)[number]) => m.displayTime ?? m.sentAt ?? '';
+    const all = raw.sort((a, b) => at(a).localeCompare(at(b)));
+    // Demo replies are scheduled a few seconds ahead: until then the other person is "typing".
+    const records = all.filter(m => at(m) <= now);
+    const typing = all.length > records.length;
     const unread = records.filter(m => first(m.recipient) === me.id && !m.read);
     await Promise.all(unread.map(m => zite.messages.update({ id: m.id, record: { read: true } })));
+    await touch(me.id);
     return {
-      other: toCard(other, me),
+      other: toCard(other, me, { matched: true }),
+      typing,
       messages: records.map(m => ({
         id: m.id,
         body: m.body ?? '',
-        sentAt: m.sentAt ?? '',
+        sentAt: at(m),
         fromMe: first(m.sender) === me.id,
+        read: Boolean(m.read),
       })),
     };
   });
@@ -47,8 +55,12 @@ export const sendMessage = signedInFn({ method: 'POST', description: 'Sends a me
     const key = pairKey(me.id, other.id);
     await zite.messages.create({ record: { body: data.body, conversationKey: key, sender: me.id, recipient: other.id } });
     if (other.isDemo) {
-      const { records } = await zite.messages.findAll({ filters: { conversationKey: key, sender: other.id }, limit: 50 });
+      const { records } = await zite.messages.findAll({ filters: { conversationKey: key, sender: other.id }, limit: 200 });
       const reply = DEMO_REPLIES[records.length % DEMO_REPLIES.length];
-      await zite.messages.create({ record: { body: reply, conversationKey: key, sender: other.id, recipient: me.id } });
+      const delay = 2500 + Math.min(reply.length * 40, 3500);
+      await zite.messages.create({ record: { body: reply, conversationKey: key, sender: other.id, recipient: me.id, displayTime: new Date(Date.now() + delay).toISOString() } });
+      // Demo person "reads" your message right away.
+      const mine = await zite.messages.findAll({ filters: { conversationKey: key, sender: me.id, read: false }, limit: 50 });
+      await Promise.all(mine.records.map(m => zite.messages.update({ id: m.id, record: { read: true } })));
     }
   });

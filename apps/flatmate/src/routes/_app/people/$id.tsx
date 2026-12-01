@@ -4,7 +4,7 @@ import { ArrowLeft, Heart, MessageCircle, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@project/components/ui/button';
 import { Skeleton } from '@project/components/ui/skeleton';
-import { CompatBars } from '../../../components/Compat';
+import { CompatBars, CompatExplain } from '../../../components/Compat';
 import { ProfileDetail } from '../../../components/ProfileDetail';
 import { SafetyMenu } from '../../../components/SafetyMenu';
 import { personQuery } from '../../../lib/queries';
@@ -29,7 +29,7 @@ function Person() {
   const mut = useMutation({
     mutationFn: (action: 'Like' | 'Pass') => swipe({ data: { id, action } }),
     onSuccess: (r, a) => {
-      toast.success(r.matched ? `It's a match with ${p!.name.split(' ')[0]}!` : a === 'Like' ? 'Request to connect sent' : 'Skipped');
+      toast.success(r.matched ? `It's a match with ${p!.name.split(' ')[0]}!` : a === 'Like' ? 'Like sent' : 'Passed');
       return qc.invalidateQueries({ queryKey: ['profiles'] });
     },
     onError: e => toast.error(e.message),
@@ -41,8 +41,8 @@ function Person() {
     <span className="rounded-full bg-secondary px-4 py-2 text-sm font-semibold text-secondary-foreground">Waiting for {p.name.split(' ')[0]} to connect back</span>
   ) : (
     <>
-      <Button className="rounded-full" disabled={mut.isPending} onClick={() => mut.mutate('Like')}><Heart className="mr-1.5 h-4 w-4 fill-accent text-accent" />Connect</Button>
-      <Button variant="outline" className="rounded-full" disabled={mut.isPending} onClick={() => mut.mutate('Pass')}><X className="mr-1.5 h-4 w-4" />Skip</Button>
+      <Button className="rounded-full" disabled={mut.isPending} onClick={() => mut.mutate('Like')}><Heart className="mr-1.5 h-4 w-4 fill-accent text-accent" />Like</Button>
+      <Button variant="outline" className="rounded-full" disabled={mut.isPending} onClick={() => mut.mutate('Pass')}><X className="mr-1.5 h-4 w-4" />Pass</Button>
     </>
   );
   return (
@@ -55,6 +55,7 @@ function Person() {
         <aside className="h-fit rounded-3xl border bg-card p-6 shadow-sm">
           <p className="text-sm font-semibold text-muted-foreground">Compatibility</p>
           <p className="mb-5 mt-1 text-4xl font-extrabold text-primary">{p.compat.overall}%</p>
+          <div className="mb-5"><CompatExplain compat={p.compat} name={p.name.split(' ')[0]!} /></div>
           <CompatBars compat={p.compat} />
           {p.isDemo && <p className="mt-5 text-xs text-muted-foreground">This is a demo profile for showcasing Flatmate.</p>}
         </aside>

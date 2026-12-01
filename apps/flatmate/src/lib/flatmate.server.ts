@@ -1,16 +1,29 @@
 import { zite, type ProfilesRecordType } from 'zitejs/db';
 import { ZiteError } from 'zitejs/start';
-import { compatibility } from './compat';
+import { compatibility, passesHardRules, type Habits } from './compat';
+import { ageFromDob, detailsSchema, parseJson, settingsSchema } from './details';
 import type { ProfileCard, ProfileView } from './types';
 export type { ProfileCard, ProfileView } from './types';
 
 export const first = (v?: string | string[]) => (Array.isArray(v) ? v[0] : v);
 
-export function toView(p: ProfilesRecordType): ProfileView {
+export const detailsOf = (p: ProfilesRecordType) => parseJson(p.details, detailsSchema);
+export const settingsOf = (p: ProfilesRecordType) => parseJson(p.settingsJson, settingsSchema);
+export const ageOf = (p: ProfilesRecordType) => ageFromDob(p.dateOfBirth) ?? p.age ?? null;
+
+export function toHabits(p: ProfilesRecordType): Habits {
+  return { ...p, age: ageOf(p), details: detailsOf(p) };
+}
+
+/** Public view: private answers (allergies) and DOB are never included. */
+export function toView(p: ProfilesRecordType, opts: { badges?: string[]; matched?: boolean; self?: boolean } = {}): ProfileView {
+  const { allergies: _private, ...details } = detailsOf(p);
+  const st = settingsOf(p);
+  const photoHidden = !opts.self && !opts.matched && st.photoVisibility === 'Matches only';
   return {
     id: p.id,
     name: p.name ?? 'Flatmate',
-    age: p.age ?? null,
+    age: opts.self || st.showAge !== false ? ageOf(p) : null,
     gender: p.gender ?? '',
     occupation: p.occupation ?? '',
     city: p.city ?? '',
@@ -19,7 +32,7 @@ export function toView(p: ProfilesRecordType): ProfileView {
     budgetMax: p.budgetMax ?? 0,
     moveInDate: p.moveInDate ?? null,
     bio: p.bio ?? '',
-    photoUrl: p.photoUrl ?? '',
+    photoUrl: photoHidden ? '' : (p.photoUrl ?? ''),
     cleanliness: p.cleanliness ?? 3,
     sleepSchedule: p.sleepSchedule ?? 'Flexible',
     cooking: p.cooking ?? 'Sometimes',
@@ -34,13 +47,39 @@ export function toView(p: ProfilesRecordType): ProfileView {
     accommodation: p.accommodation ?? 'Either',
     interests: p.interests ?? [],
     isDemo: Boolean(p.isDemo),
+    username: p.username ?? '',
+    details: opts.self ? detailsOf(p) : details,
+    verifiedBadges: st.showVerification === false && !opts.self ? [] : (opts.badges ?? []),
+    lastActiveAt: st.showLastSeen === false && !opts.self ? null : (p.lastActiveAt ?? null),
+    photoHidden,
   };
 }
 
-export const toCard = (p: ProfilesRecordType, me?: ProfilesRecordType | null): ProfileCard => ({
-  ...toView(p),
-  compat: me ? compatibility(me, p) : null,
+export const toCard = (
+  p: ProfilesRecordType,
+  me?: ProfilesRecordType | null,
+  opts: { badges?: string[]; matched?: boolean } = {},
+): ProfileCard => ({
+  ...toView(p, opts),
+  compat: me ? compatibility(toHabits(me), toHabits(p)) : null,
 });
+
+export const hardOk = (me: ProfilesRecordType, p: ProfilesRecordType) => passesHardRules(toHabits(me), toHabits(p));
+
+/** Verified badges per profile: only records an authorised reviewer marked Verified count. */
+export async function badgeMap() {
+  const { records } = await zite.verifications.findAll({ filters: { status: 'Verified' }, limit: 2000 });
+  const m = new Map<string, string[]>();
+  for (const v of records) {
+    const id = first(v.profile);
+    if (id && v.kind && v.showOnProfile !== false) m.set(id, [...(m.get(id) ?? []), v.kind]);
+  }
+  return m;
+}
+
+export async function touch(id: string) {
+  await zite.profiles.update({ id, record: { lastActiveAt: new Date().toISOString() } });
+}
 
 export async function findMyProfile(userId: string) {
   return zite.profiles.findOne({ filters: { owner: userId } });

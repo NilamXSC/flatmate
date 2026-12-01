@@ -14,7 +14,9 @@ export const listMatches = signedInFn({ method: 'GET', description: "Lists the u
       zite.messages.findAll({ filters: { sender: me.id }, limit: 2000 }),
       zite.messages.findAll({ filters: { recipient: me.id }, limit: 2000 }),
     ]);
-    const all = [...sent.records, ...received.records].sort((a, b) => (a.sentAt ?? '').localeCompare(b.sentAt ?? ''));
+    const now = new Date().toISOString();
+    const at = (x: (typeof sent.records)[number]) => x.displayTime ?? x.sentAt ?? '';
+    const all = [...sent.records, ...received.records].filter(x => at(x) <= now).sort((a, b) => at(a).localeCompare(at(b)));
     return people
       .map(p => {
         const key = pairKey(me.id, p.id);
@@ -22,8 +24,8 @@ export const listMatches = signedInFn({ method: 'GET', description: "Lists the u
         const last = thread.at(-1);
         const unread = thread.filter(m => first(m.recipient) === me.id && !m.read).length;
         return {
-          ...toCard(p, me),
-          lastMessage: last ? { body: last.body ?? '', sentAt: last.sentAt ?? '', fromMe: first(last.sender) === me.id } : null,
+          ...toCard(p, me, { matched: true }),
+          lastMessage: last ? { body: last.body ?? '', sentAt: at(last), fromMe: first(last.sender) === me.id } : null,
           unread,
         };
       })

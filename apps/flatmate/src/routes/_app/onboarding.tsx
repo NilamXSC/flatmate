@@ -1,77 +1,155 @@
-import { createFileRoute, useNavigate } from '@tanstack/react-router';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
-import { motion } from 'framer-motion';
-import { ArrowLeft, ArrowRight, Loader2 } from 'lucide-react';
+import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
+import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
+import { useRef, useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { ArrowLeft, ArrowRight, Check, Loader2, Pencil, Save, X } from 'lucide-react';
 import { toast } from 'sonner';
+import { z } from 'zod';
+import { cn } from '@project/components/lib/utils';
 import { Button } from '@project/components/ui/button';
+import { Checkbox } from '@project/components/ui/checkbox';
 import { Progress } from '@project/components/ui/progress';
 import { Logo } from '../../components/Logo';
-import { AboutStep, EMPTY_PROFILE, LifestyleStep, PreferencesStep, validateProfile, type Errors } from '../../components/ProfileForm';
-import { profileSchema, saveProfile } from '../../lib/profile.functions';
+import { ProfileDetail } from '../../components/ProfileDetail';
+import { fromMe, STEPS, validateProfile, type Errors } from '../../components/form/steps';
+import { profileSchema, saveProfile, type ProfileInput } from '../../lib/profile.functions';
+import { ageFromDob } from '../../lib/details';
+import { meQuery } from '../../lib/queries';
+import type { ProfileView } from '../../lib/types';
 
 export const Route = createFileRoute('/_app/onboarding')({
-  head: () => ({ meta: [{ title: 'Set up your profile · Flatmate' }] }),
+  head: () => ({ meta: [{ title: 'Your profile · Flatmate' }] }),
+  validateSearch: z.object({ step: z.number().int().min(0).max(6).optional() }),
+  loader: ({ context }) => context.queryClient.ensureQueryData(meQuery),
   component: Onboarding,
 });
 
-const STEPS = [
-  { title: 'Create your profile', sub: 'The basics people see first.', keys: ['name', 'age', 'occupation', 'city', 'photoUrl'] },
-  { title: 'Tell us how you live', sub: 'Honest answers lead to better matches.', keys: [] },
-  { title: 'Budget & preferences', sub: 'Where, when and with whom.', keys: ['budgetMin', 'budgetMax'] },
-];
+const REVIEW = STEPS.length;
 
 function Onboarding() {
   const { user } = Route.useRouteContext();
-  const [step, setStep] = useState(0);
-  const [value, setValue] = useState({ ...EMPTY_PROFILE, name: [user.firstName, user.lastName].filter(Boolean).join(' '), photoUrl: user.image ?? '' });
+  const { data: me } = useSuspenseQuery(meQuery);
+  const search = Route.useSearch();
+  const [step, setStep] = useState(search.step ?? 0);
+  const [value, setValue] = useState<ProfileInput>(() =>
+    fromMe(me, { name: [user.firstName, user.lastName].filter(Boolean).join(' '), photoUrl: user.image ?? '' }),
+  );
   const [errors, setErrors] = useState<Errors>({});
+  const [terms, setTerms] = useState(!!me);
+  const [dir, setDir] = useState(1);
+  const reduce = useReducedMotion();
   const qc = useQueryClient();
   const navigate = useNavigate();
+  const top = useRef<HTMLDivElement>(null);
+  const isNew = !me;
+
   const save = useMutation({
-    mutationFn: () => saveProfile({ data: value }),
-    onSuccess: async () => {
+    mutationFn: (publish: boolean) => saveProfile({ data: { profile: value, publish, acceptTerms: terms } }),
+    onSuccess: async (_r, publish) => {
       await qc.invalidateQueries({ queryKey: ['profiles'] });
-      toast.success('Welcome to Flatmate!');
-      navigate({ to: '/discover' });
+      if (publish) {
+        toast.success(isNew || me?.published === false ? 'Your profile is live! 🎉' : 'Profile updated');
+        navigate({ to: isNew || me?.published === false ? '/discover' : '/profile' });
+      }
     },
     onError: e => toast.error(e.message),
   });
 
-  const next = () => {
-    const all = validateProfile(value, profileSchema);
-    const stepErrs = Object.fromEntries(Object.entries(all).filter(([k]) => STEPS[step]!.keys.includes(k)));
-    setErrors(stepErrs);
-    if (Object.keys(stepErrs).length) return;
-    if (step < 2) return setStep(step + 1);
-    if (Object.keys(all).length) { setErrors(all); toast.error('Please check the earlier steps'); return; }
-    save.mutate();
+  const go = (to: number) => {
+    setDir(to > step ? 1 : -1);
+    setStep(to);
+    top.current?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
   };
-  const props = { value, onChange: setValue, errors };
-  const s = STEPS[step]!;
+  const next = () => {
+    if (step < REVIEW) {
+      const all = validateProfile(value, profileSchema);
+      const keys: readonly string[] = STEPS[step]!.keys;
+      const stepErrs = Object.fromEntries(Object.entries(all).filter(([k]) => keys.includes(k)));
+      setErrors(stepErrs);
+      if (Object.keys(stepErrs).length) return toast.error('Please complete the highlighted fields');
+      if (step === 0 && !terms) return toast.error('Please accept the terms and privacy notice');
+      if (terms) save.mutate(false); // autosave draft between steps
+      return go(step + 1);
+    }
+    const all = validateProfile(value, profileSchema);
+    setErrors(all);
+    const bad = STEPS.findIndex(s => (s.keys as readonly string[]).some(k => all[k]));
+    if (bad >= 0) { toast.error('A required answer is missing'); return go(bad); }
+    save.mutate(true);
+  };
+  const saveDraft = () => {
+    if (!terms) return toast.error('Please accept the terms first');
+    save.mutate(false, { onSuccess: () => toast.success('Draft saved — finish any time') });
+  };
+
+  const pct = Math.round((step / REVIEW) * 100);
+  const S = step < REVIEW ? STEPS[step]! : null;
 
   return (
-    <div className="min-h-dvh bg-background">
-      <div className="mx-auto max-w-2xl px-4 pb-32 pt-6">
-        <Logo />
-        <Progress value={((step + 1) / 3) * 100} className="mt-6 h-1.5" />
-        <p className="mt-6 text-sm font-semibold text-muted-foreground">Step {step + 1} of 3</p>
-        <h1 className="mt-1 text-3xl font-extrabold tracking-tight">{s.title}</h1>
-        <p className="mt-1 text-muted-foreground">{s.sub}</p>
-        <motion.div key={step} initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} className="mt-8">
-          {step === 0 && <AboutStep {...props} />}
-          {step === 1 && <LifestyleStep {...props} />}
-          {step === 2 && <PreferencesStep {...props} />}
-        </motion.div>
-      </div>
-      <div className="fixed inset-x-0 bottom-0 border-t bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
-        <div className="mx-auto flex max-w-2xl justify-between gap-3 px-4 py-3">
-          <Button variant="ghost" size="lg" disabled={step === 0} onClick={() => setStep(step - 1)}><ArrowLeft className="mr-1 h-4 w-4" />Back</Button>
-          <Button size="lg" className="rounded-full px-8" onClick={next} disabled={save.isPending}>
-            {save.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : step < 2 ? <>Continue<ArrowRight className="ml-1 h-4 w-4" /></> : 'Start discovering'}
+    <div className="min-h-dvh bg-background" ref={top}>
+      <header className="sticky top-0 z-20 border-b bg-background/90 pt-[env(safe-area-inset-top)] backdrop-blur">
+        <div className="mx-auto flex max-w-3xl items-center justify-between px-4 py-3">
+          <Logo />
+          <div className="flex items-center gap-1">
+            <Button variant="ghost" size="sm" onClick={saveDraft} disabled={save.isPending}><Save className="mr-1.5 h-4 w-4" />Save draft</Button>
+            {!isNew && <Button asChild variant="ghost" size="icon" aria-label="Close"><Link to="/profile"><X className="h-5 w-5" /></Link></Button>}
+          </div>
+        </div>
+        <div className="mx-auto max-w-3xl px-4 pb-3">
+          <div className="hidden gap-1 sm:flex">
+            {[...STEPS.map(s => s.short), 'Review'].map((label, i) => (
+              <button key={label} onClick={() => (i < step || !isNew) && go(i)} className={cn('flex-1 rounded-full px-2 py-1 text-xs font-semibold transition-colors', i === step ? 'bg-primary text-primary-foreground' : i < step ? 'bg-secondary text-primary' : 'text-muted-foreground')}>
+                {i < step && <Check className="mr-1 inline h-3 w-3" />}{label}
+              </button>
+            ))}
+          </div>
+          <Progress value={pct} className="h-1.5 sm:hidden" aria-label={`${pct}% complete`} />
+        </div>
+      </header>
+
+      <main className="mx-auto max-w-3xl px-4 pb-40 pt-6">
+        <p className="text-sm font-semibold text-muted-foreground">Step {step + 1} of {REVIEW + 1} · {pct}% complete</p>
+        <h1 className="mt-1 text-3xl font-extrabold tracking-tight">{S ? S.title : 'Review your profile'}</h1>
+        <p className="mt-1 text-muted-foreground">{S ? S.sub : 'This is how others will see you. Edit any section before publishing.'}</p>
+        <AnimatePresence mode="wait" initial={false} custom={dir}>
+          <motion.div key={step} initial={reduce ? false : { opacity: 0, x: 24 * dir }} animate={{ opacity: 1, x: 0 }} exit={reduce ? undefined : { opacity: 0, x: -24 * dir }} transition={{ duration: 0.22 }} className="mt-8">
+            {S ? <S.C value={value} onChange={setValue} errors={errors} /> : <Review value={value} onEdit={go} />}
+          </motion.div>
+        </AnimatePresence>
+        {step === 0 && isNew && (
+          <label className="mt-8 flex items-start gap-3 rounded-2xl border bg-card p-4 text-sm">
+            <Checkbox checked={terms} onCheckedChange={c => setTerms(c === true)} className="mt-0.5" />
+            <span>I agree to Flatmate's Terms and Privacy Notice, and consent to my profile answers being used to calculate compatibility with other members.</span>
+          </label>
+        )}
+      </main>
+
+      <div className="fixed inset-x-0 bottom-0 z-20 border-t bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
+        <div className="mx-auto flex max-w-3xl justify-between gap-3 px-4 py-3">
+          <Button variant="ghost" size="lg" disabled={step === 0} onClick={() => go(step - 1)}><ArrowLeft className="mr-1 h-4 w-4" />Back</Button>
+          <Button size="lg" className="rounded-full px-8" onClick={next} disabled={save.isPending && step === REVIEW}>
+            {save.isPending && step === REVIEW ? <Loader2 className="h-4 w-4 animate-spin" /> : step < REVIEW ? <>Save & continue<ArrowRight className="ml-1 h-4 w-4" /></> : isNew || me?.published === false ? 'Publish My Profile' : 'Save changes'}
           </Button>
         </div>
       </div>
+    </div>
+  );
+}
+
+function Review({ value, onEdit }: { value: ProfileInput; onEdit: (i: number) => void }) {
+  const preview: ProfileView = {
+    ...value, id: 'preview', age: ageFromDob(value.dateOfBirth), isDemo: false, verifiedBadges: [], lastActiveAt: null, photoHidden: false,
+    details: value.details,
+  };
+  return (
+    <div className="space-y-5">
+      <div className="flex flex-wrap gap-2">
+        {STEPS.map((s, i) => (
+          <Button key={s.id} variant="outline" size="sm" className="rounded-full" onClick={() => onEdit(i)}><Pencil className="mr-1.5 h-3.5 w-3.5" />{s.short}</Button>
+        ))}
+      </div>
+      <ProfileDetail p={preview} self />
+      <p className="rounded-2xl bg-muted p-4 text-sm text-muted-foreground">Your date of birth, food allergies and verification documents are never shown to other members. You can pause your profile from Settings at any time.</p>
     </div>
   );
 }

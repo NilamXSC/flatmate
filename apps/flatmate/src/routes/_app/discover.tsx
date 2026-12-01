@@ -1,135 +1,136 @@
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
-import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
-import { useState } from 'react';
-import { motion } from 'framer-motion';
-import { SlidersHorizontal, Sparkles } from 'lucide-react';
+import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
+import { useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { Loader2, Sparkles } from 'lucide-react';
 import { toast } from 'sonner';
-import { z } from 'zod';
 import { Button } from '@project/components/ui/button';
-import { Input } from '@project/components/ui/input';
 import { Skeleton } from '@project/components/ui/skeleton';
-import { Slider } from '@project/components/ui/slider';
-import { Dialog, DialogContent, DialogTitle } from '@project/components/ui/dialog';
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@project/components/ui/sheet';
-import { Chips } from '../../components/ProfileForm';
-import { CompatBars } from '../../components/Compat';
-import { SwipeButtons, SwipeCard } from '../../components/SwipeCard';
-import { discoverQuery, meQuery, type DiscoverFilters } from '../../lib/queries';
-import { swipe } from '../../lib/discover.functions';
+import { CompatBars, CompatExplain } from '../../components/Compat';
+import { SwipeButtons, SwipeCard, type SwipeAction } from '../../components/SwipeCard';
+import { MatchCelebration, type MatchInfo } from '../../components/MatchCelebration';
+import { activeCount, DiscoverFiltersSheet } from '../../components/DiscoverFilters';
+import { discoverQuery, meQuery } from '../../lib/queries';
+import { discoverFilters, swipe, undoPass } from '../../lib/discover.functions';
 import type { ProfileCard } from '../../lib/types';
-
-const search = z.object({
-  city: z.string().optional(),
-  maxBudget: z.number().optional(),
-  gender: z.enum(['Any', 'Female', 'Male']).optional(),
-  minScore: z.number().optional(),
-});
 
 export const Route = createFileRoute('/_app/discover')({
   head: () => ({ meta: [{ title: 'Discover · Flatmate' }] }),
-  validateSearch: search,
+  validateSearch: discoverFilters,
   loaderDeps: ({ search }) => search,
-  loader: ({ context, deps }) => context.queryClient.ensureQueryData(discoverQuery(deps)),
+  loader: ({ context, deps }) => Promise.all([context.queryClient.ensureQueryData(discoverQuery(deps)), context.queryClient.ensureQueryData(meQuery)]),
   pendingComponent: () => <Skeleton className="mx-auto h-[560px] max-w-md rounded-3xl" />,
   component: Discover,
 });
 
 function Discover() {
   const filters = Route.useSearch();
-  const { data } = useSuspenseQuery(discoverQuery(filters));
+  const { data: me } = useSuspenseQuery(meQuery);
+  const { data, isFetching } = useQuery({ ...discoverQuery(filters), placeholderData: prev => prev });
   const [gone, setGone] = useState<string[]>([]);
-  const [matched, setMatched] = useState<ProfileCard | null>(null);
+  const [forced, setForced] = useState<SwipeAction | null>(null);
+  const [lastPass, setLastPass] = useState<ProfileCard | null>(null);
+  const [match, setMatch] = useState<MatchInfo | null>(null);
+  const [restored, setRestored] = useState<ProfileCard[]>([]);
+  const busy = useRef(false);
   const qc = useQueryClient();
-  const queue = data.filter(p => !gone.includes(p.id));
-  const current = queue[0];
+  const navigate = useNavigate();
+
+  // Apply saved default filters once when arriving without any.
+  useEffect(() => {
+    const saved = me?.settings.savedFilters;
+    if (saved && Object.keys(saved).length && activeCount(filters) === 0 && !filters.sort) navigate({ to: '/discover', search: saved as never, replace: true });
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const items = [...restored, ...(data?.items ?? [])].filter((p, i, a) => !gone.includes(p.id) && a.findIndex(x => x.id === p.id) === i);
+  const current = items[0];
+  const nextUp = items[1];
+
+  // Pagination: fetch more when the stack runs low (swiped people are excluded server-side).
+  useEffect(() => {
+    if (items.length < 3 && data?.nextOffset !== null && !isFetching) qc.invalidateQueries({ queryKey: ['profiles', 'discover'] });
+  }, [items.length]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const mut = useMutation({
-    mutationFn: (v: { p: ProfileCard; action: 'Like' | 'Pass' }) => swipe({ data: { id: v.p.id, action: v.action } }),
-    onMutate: v => setGone(g => [...g, v.p.id]),
+    mutationFn: (v: { p: ProfileCard; action: SwipeAction }) => swipe({ data: { id: v.p.id, action: v.action } }),
     onSuccess: (r, v) => {
-      if (r.matched) setMatched(v.p);
+      if (r.matched) setMatch({ id: v.p.id, name: v.p.name, photoUrl: v.p.photoUrl, score: r.score });
       qc.invalidateQueries({ queryKey: ['profiles'], predicate: q => q.queryKey[1] !== 'discover' });
     },
     onError: (e, v) => { setGone(g => g.filter(id => id !== v.p.id)); toast.error(e.message); },
   });
-  const act = (action: 'Like' | 'Pass') => current && mut.mutate({ p: current, action });
+  const undo = useMutation({
+    mutationFn: (p: ProfileCard) => undoPass({ data: { id: p.id } }),
+    onMutate: p => { setGone(g => g.filter(id => id !== p.id)); setRestored(r => [p, ...r]); setLastPass(null); },
+    onError: e => toast.error(e.message),
+  });
+
+  const onDone = (action: SwipeAction) => {
+    if (!current) return;
+    setForced(null);
+    setGone(g => [...g, current.id]);
+    setRestored(r => r.filter(x => x.id !== current.id));
+    setLastPass(action === 'Pass' ? current : null);
+    mut.mutate({ p: current, action });
+    busy.current = false;
+  };
+  const press = (a: SwipeAction) => {
+    if (!current || busy.current) return; // blocks rapid double taps
+    busy.current = true;
+    setForced(a);
+  };
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[1fr_340px]">
+    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(300px,380px)]">
       <div className="mx-auto w-full max-w-md">
-        <div className="mb-4 flex items-center justify-between">
-          <p className="text-sm text-muted-foreground"><span className="font-bold text-foreground">{queue.length}</span> people match your filters</p>
-          <Filters filters={filters} />
+        <div className="mb-4 flex items-center justify-between gap-2">
+          <p className="text-sm text-muted-foreground"><span className="font-bold text-foreground">{data?.total ?? 0}</span> compatible people{isFetching && <Loader2 className="ml-2 inline h-3.5 w-3.5 animate-spin" />}</p>
+          <DiscoverFiltersSheet filters={filters} />
         </div>
-        <div className="relative">
-          {current ? <SwipeCard key={current.id} p={current} onSwipe={act} /> : <Empty />}
+        {me && !me.published && (
+          <Link to="/onboarding" search={{ step: 6 }} className="mb-4 block rounded-2xl bg-secondary p-3 text-sm font-semibold text-primary">Your profile is a draft — publish it so others can find you →</Link>
+        )}
+        <div className="relative h-[min(calc(100dvh-17rem),620px)] min-h-[420px]">
+          {current ? (
+            <AnimatePresence initial={false}>
+              {nextUp && <SwipeCard key={nextUp.id} p={nextUp} onDone={() => {}} forced={null} active={false} />}
+              <SwipeCard key={current.id} p={current} onDone={onDone} forced={forced} active />
+            </AnimatePresence>
+          ) : isFetching ? (
+            <div className="grid h-full place-items-center rounded-[28px] border bg-card"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>
+          ) : <Empty />}
         </div>
-        {current && <div className="mt-5"><SwipeButtons onSwipe={act} /></div>}
-        <p className="mt-3 hidden text-center text-xs text-muted-foreground md:block">Drag the card or use the buttons</p>
+        <div className="mt-5"><SwipeButtons onSwipe={press} onUndo={() => lastPass && undo.mutate(lastPass)} canUndo={!!lastPass && !undo.isPending} disabled={!current} /></div>
+        <p className="mt-3 text-center text-xs text-muted-foreground">Drag the card, or use the buttons. You can undo your last pass.</p>
       </div>
-      {current?.compat && (
-        <aside className="hidden h-fit rounded-3xl border bg-card p-6 shadow-sm lg:block">
-          <p className="text-sm font-semibold text-muted-foreground">Why {current.name.split(' ')[0]}?</p>
-          <p className="mb-5 mt-1 text-3xl font-extrabold text-primary">{current.compat.overall}% match</p>
-          <CompatBars compat={current.compat} />
-          <Button asChild variant="outline" className="mt-6 w-full rounded-full"><Link to="/people/$id" params={{ id: current.id }}>View full profile</Link></Button>
-        </aside>
-      )}
-      <MatchDialog p={matched} onClose={() => setMatched(null)} />
+      <AnimatePresence mode="wait">
+        {current?.compat && (
+          <motion.aside key={current.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="h-fit space-y-5 rounded-3xl border bg-card p-6 shadow-sm">
+            <div>
+              <p className="text-sm font-semibold text-muted-foreground">Why {current.name.split(' ')[0]}?</p>
+              <p className="mt-1 text-3xl font-extrabold text-primary">{current.compat.overall}% match</p>
+            </div>
+            <CompatExplain compat={current.compat} name={current.name.split(' ')[0]!} />
+            <CompatBars compat={current.compat} />
+            <Button asChild variant="outline" className="w-full rounded-full"><Link to="/people/$id" params={{ id: current.id }}>View full profile</Link></Button>
+          </motion.aside>
+        )}
+      </AnimatePresence>
+      <MatchCelebration match={match} myPhoto={me?.photoUrl} onClose={() => setMatch(null)} onChat={() => match && navigate({ to: '/messages/$id', params: { id: match.id } })} />
     </div>
   );
 }
 
 const Empty = () => (
-  <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="grid h-[440px] place-items-center rounded-3xl border border-dashed bg-card p-8 text-center">
+  <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="grid h-full place-items-center rounded-[28px] border border-dashed bg-card p-8 text-center">
     <div>
       <Sparkles className="mx-auto h-10 w-10 text-primary" />
       <p className="mt-3 text-lg font-bold">You're all caught up</p>
-      <p className="mt-1 text-sm text-muted-foreground">Try widening your filters, or check your matches.</p>
-      <Button asChild className="mt-4 rounded-full"><Link to="/matches">See matches</Link></Button>
+      <p className="mt-1 text-sm text-muted-foreground">Try widening your filters, or check who liked you.</p>
+      <div className="mt-4 flex justify-center gap-2">
+        <Button asChild variant="outline" className="rounded-full"><Link to="/discover" search={{}}>Clear filters</Link></Button>
+        <Button asChild className="rounded-full"><Link to="/matches">See matches</Link></Button>
+      </div>
     </div>
   </motion.div>
 );
-
-function MatchDialog({ p, onClose }: { p: ProfileCard | null; onClose: () => void }) {
-  const { data: me } = useSuspenseQuery(meQuery);
-  const navigate = useNavigate();
-  return (
-    <Dialog open={!!p} onOpenChange={o => !o && onClose()}>
-      <DialogContent className="max-w-sm overflow-hidden rounded-3xl border-0 bg-primary text-center text-primary-foreground">
-        <DialogTitle className="text-3xl font-extrabold">It's a match!</DialogTitle>
-        <p className="opacity-80">You and {p?.name.split(' ')[0]} both want to connect.</p>
-        <div className="my-4 flex justify-center -space-x-4">
-          <img src={me?.photoUrl} alt="" className="h-24 w-24 rounded-full border-4 border-primary object-cover" />
-          <img src={p?.photoUrl} alt="" className="h-24 w-24 rounded-full border-4 border-accent object-cover" />
-        </div>
-        <Button className="rounded-full bg-accent text-accent-foreground hover:bg-accent/90" onClick={() => p && navigate({ to: '/messages/$id', params: { id: p.id } })}>Send a message</Button>
-        <Button variant="ghost" className="text-primary-foreground hover:bg-white/10 hover:text-primary-foreground" onClick={onClose}>Keep discovering</Button>
-      </DialogContent>
-    </Dialog>
-  );
-}
-
-function Filters({ filters }: { filters: DiscoverFilters }) {
-  const navigate = useNavigate({ from: '/discover' });
-  const [f, setF] = useState(filters);
-  const [open, setOpen] = useState(false);
-  const apply = (v: DiscoverFilters) => { navigate({ search: v }); setOpen(false); };
-  return (
-    <Sheet open={open} onOpenChange={setOpen}>
-      <SheetTrigger asChild><Button variant="outline" size="sm" className="rounded-full"><SlidersHorizontal className="mr-1.5 h-4 w-4" />Filters</Button></SheetTrigger>
-      <SheetContent className="space-y-6">
-        <SheetHeader><SheetTitle>Filters</SheetTitle></SheetHeader>
-        <div className="space-y-2"><p className="text-sm font-semibold">City</p><Input value={f.city ?? ''} onChange={e => setF({ ...f, city: e.target.value || undefined })} placeholder="Any city" /></div>
-        <div className="space-y-2"><p className="text-sm font-semibold">Max budget: {f.maxBudget ? `₹${f.maxBudget.toLocaleString('en-IN')}` : 'Any'}</p>
-          <Slider min={5000} max={40000} step={1000} value={[f.maxBudget ?? 40000]} onValueChange={v => setF({ ...f, maxBudget: v[0] === 40000 ? undefined : v[0] })} /></div>
-        <div className="space-y-2"><p className="text-sm font-semibold">Gender</p><Chips options={['Any', 'Female', 'Male'] as const} value={f.gender ?? 'Any'} onChange={g => setF({ ...f, gender: g === 'Any' ? undefined : g })} /></div>
-        <div className="space-y-2"><p className="text-sm font-semibold">Minimum compatibility: {f.minScore ?? 0}%</p>
-          <Slider min={0} max={90} step={5} value={[f.minScore ?? 0]} onValueChange={v => setF({ ...f, minScore: v[0] || undefined })} /></div>
-        <div className="flex gap-2">
-          <Button variant="outline" className="flex-1" onClick={() => { setF({}); apply({}); }}>Reset</Button>
-          <Button className="flex-1" onClick={() => apply(f)}>Apply</Button>
-        </div>
-      </SheetContent>
-    </Sheet>
-  );
-}
