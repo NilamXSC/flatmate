@@ -1,0 +1,62 @@
+---
+title: Flatmate - Entity Relationship Diagram
+---
+erDiagram
+  AUTH_USER ||--o| PROFILES : "owner"
+  PROFILES ||--o{ SWIPES : "fromProfile"
+  PROFILES ||--o{ SWIPES : "toProfile"
+  PROFILES ||--o{ MESSAGES : "sender"
+  PROFILES ||--o{ MESSAGES : "recipient"
+  PROFILES ||--o{ REPORTS : "reporter"
+  PROFILES ||--o{ REPORTS : "reportedProfile"
+  PROFILES ||--o{ VERIFICATIONS : "profile"
+  AUTH_USER {
+    string id
+    string email
+    string name
+  }
+  PROFILES {
+    string id PK
+    string name
+    user owner
+    boolean isDemo
+    string username
+    date dateOfBirth
+    string city
+    number budgetMin
+    number budgetMax
+    string details "JSON"
+    string settingsJson "JSON"
+    boolean published
+    boolean discoverable
+  }
+  SWIPES {
+    string id PK
+    string key "fromId_toId"
+    string action "Like Pass Block"
+    datetime createdAt
+  }
+  MESSAGES {
+    string id PK
+    string body
+    string conversationKey
+    boolean read
+    datetime sentAt
+    datetime displayTime
+  }
+  REPORTS {
+    string id PK
+    string reason
+    datetime createdAt
+  }
+  VERIFICATIONS {
+    string id PK
+    string kind
+    string status
+    string documentType
+    string maskedReference
+    attachments evidence
+    datetime consentGivenAt
+    string reviewerNote
+    boolean showOnProfile
+  }

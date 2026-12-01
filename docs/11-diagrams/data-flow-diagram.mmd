@@ -1,0 +1,26 @@
+---
+title: Flatmate - Level-1 Data Flow Diagram
+---
+flowchart TB
+  Member([Member])
+  P1[1. Profile management]
+  P2[2. Discovery and matching]
+  P3[3. Messaging]
+  P4[4. Verification]
+  P5[5. Safety]
+  D1[(Profiles)]
+  D2[(Swipes)]
+  D3[(Messages)]
+  D4[(Verifications)]
+  D5[(Reports)]
+  Member -- profile answers --> P1 --> D1
+  D1 --> P2
+  D2 --> P2
+  Member -- like / pass --> P2 --> D2
+  P2 -- ranked cards + scores --> Member
+  Member -- message text --> P3 --> D3
+  D3 --> P3 -- thread, typing, read state --> Member
+  Member -- evidence URL, masked reference --> P4 --> D4
+  Member -- block / report --> P5
+  P5 --> D2
+  P5 --> D5

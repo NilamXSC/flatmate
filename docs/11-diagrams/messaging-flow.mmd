@@ -1,0 +1,23 @@
+---
+title: Flatmate - Messaging (polling based)
+---
+sequenceDiagram
+  actor U as Member
+  participant UI as Chat screen
+  participant SF as Server functions
+  participant DB as Messages table
+  loop every 2 seconds
+    UI->>SF: getThread(id)
+    SF->>SF: assertMatched (mutual like, not blocked)
+    SF->>DB: findAll(conversationKey)
+    SF->>DB: mark visible incoming messages read
+    SF-->>UI: messages with displayTime <= now, typing flag
+  end
+  U->>UI: type and send
+  UI->>SF: sendMessage(id, body)
+  SF->>SF: assertMatched
+  SF->>DB: create message
+  opt recipient is a demo profile
+    SF->>DB: create scripted reply with displayTime = now + 2.5-6s
+    SF->>DB: mark sender messages read
+  end

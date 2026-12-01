@@ -1,0 +1,10 @@
+---
+title: Flatmate - Deployment Architecture
+---
+flowchart LR
+  Dev[Developer / Zite editor] -->|git commit| Repo[(Workspace monorepo)]
+  Repo -->|platform build: vite build| Build[Worker bundle + static assets]
+  Build -->|Publish in Zite editor| Edge[Cloudflare Workers edge]
+  Edge --> DB[(Zite Database)]
+  Edge --> Auth[Zite Auth]
+  Users[Users] -->|https://app-url| Edge

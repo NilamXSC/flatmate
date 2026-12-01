@@ -1,0 +1,23 @@
+---
+title: Flatmate - Discovery, Compatibility and Mutual Matching
+---
+flowchart TD
+  A[listDiscover called] --> B[Load discoverable profiles - max 2000]
+  B --> C{Self, unpublished, already swiped or blocked?}
+  C -- yes --> X[Exclude]
+  C -- no --> D{passesHardRules both directions?}
+  D -- no --> X
+  D -- yes --> E{User filters pass?}
+  E -- no --> X
+  E -- yes --> F[compatibility me vs candidate<br/>8 weighted dimensions]
+  F --> G{score >= minScore?}
+  G -- no --> X
+  G -- yes --> H[Sort: compatibility / budget / recent]
+  H --> I[Return page of 20 cards]
+  I --> J[User swipes]
+  J --> K[swipe: upsert Swipes key me_other]
+  K --> L{Other already liked me?}
+  L -- yes --> M[Mutual match]
+  L -- no --> N{Demo profile and score >= 62?}
+  N -- yes --> O[Demo likes back] --> M
+  N -- no --> P[Pending like]

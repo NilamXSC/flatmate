@@ -1,0 +1,25 @@
+---
+title: Flatmate - Sign-in and Onboarding Flow
+---
+sequenceDiagram
+  actor U as Visitor
+  participant App as Flatmate (/_app layout)
+  participant Auth as Zite Auth (platform)
+  participant SF as Server functions
+  participant DB as Zite Database
+  U->>App: Open /dashboard
+  App->>App: beforeLoad: context.user?
+  alt not signed in
+    App->>Auth: redirect to loginHref (reloadDocument)
+    U->>Auth: enter email, receive 6-digit code
+    Auth-->>App: session cookie, back to original URL
+  end
+  App->>SF: getMe()
+  SF->>DB: profiles.findOne(owner = user.id)
+  alt no profile
+    App-->>U: redirect /onboarding
+    U->>SF: saveProfile(draft / publish, acceptTerms)
+    SF->>DB: create / update profile
+    SF->>DB: seedDemoActivity (once)
+  end
+  App-->>U: Dashboard

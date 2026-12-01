@@ -1,0 +1,10 @@
+---
+title: Flatmate - High-level System Architecture
+---
+flowchart LR
+  U[User browser<br/>mobile / tablet / desktop] -->|HTTPS| W[Cloudflare Worker<br/>TanStack Start SSR + server functions]
+  W -->|email-code sign-in, session cookie| A[Zite Auth<br/>platform-managed]
+  W -->|typed SDK zitejs/db| DB[(Zite Database<br/>Profiles, Swipes, Messages,<br/>Reports, Verifications)]
+  U -->|useUpload| S[Zite file storage<br/>uploads.zite.com]
+  W --> C[Compatibility engine<br/>src/lib/compat.ts - pure TS]
+  R[Reviewer - workspace editor] -->|Zite Database UI| DB

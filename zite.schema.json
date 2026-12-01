@@ -590,6 +590,26 @@
                   "value": "16Ez",
                   "label": "Sleep",
                   "color": "fuchsia"
+                },
+                {
+                  "value": "2pHC",
+                  "label": "Food",
+                  "color": "purple"
+                },
+                {
+                  "value": "hYwx",
+                  "label": "Gym",
+                  "color": "orange"
+                },
+                {
+                  "value": "ix23",
+                  "label": "Carnatic music",
+                  "color": "blue"
+                },
+                {
+                  "value": "eaiG",
+                  "label": "Gardening",
+                  "color": "gray"
                 }
               ],
               "disableColors": false
