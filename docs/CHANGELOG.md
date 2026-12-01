@@ -2,6 +2,10 @@
 
 Derived from the repository's git history (4 commits) and the work recorded in this project. Versions are informal milestones, not tagged releases.
 
+## [RUNBUILD] - 2026-12-01
+### Documentation
+- Added `docs/RUNBUILD/` (17 guides + index). Verified `npm run dev` (HTTP 200 on port 5173), `npm run build` and `npm run typecheck` in the sandbox.
+
 ## [Docs] - 2026-12-01
 ### Documentation
 - Added the `/docs` documentation repository (overview, architecture, database, API, features, security, development, testing, deployment, academic report, Mermaid diagrams) and a root `README.md`.

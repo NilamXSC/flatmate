@@ -16,6 +16,7 @@ Flatmate matches people for shared housing in India by lifestyle compatibility -
 - [Installation guide](07-development/installation-guide.md)
 - [Accounts, demo users & admin credentials](07-development/accounts-and-credentials.md)
 - [Known issues](08-testing/known-issues.md)
+- [RUNBUILD - run & build manual](RUNBUILD/README.md)
 - [Changelog](CHANGELOG.md)
 
 ## Architecture overview

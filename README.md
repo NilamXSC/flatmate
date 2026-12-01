@@ -29,6 +29,8 @@ npm run typecheck
 ```
 The full app (auth, database, uploads) runs in the Zite editor preview. See [docs/07-development/installation-guide.md](docs/07-development/installation-guide.md).
 
+Step-by-step run, build and deploy manual: [docs/RUNBUILD/README.md](docs/RUNBUILD/README.md).
+
 ## Demo environment
 The database contains 28 fictional demo profiles. Sign in with your own email, publish a profile, and demo matches and conversations are created for you. There are no shared passwords or admin logins - see [docs/07-development/accounts-and-credentials.md](docs/07-development/accounts-and-credentials.md).
 
