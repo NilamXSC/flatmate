@@ -40,7 +40,7 @@ Helper: `scale(a, b) = max(0, 100 − 22 × |a − b|)` for 1-5 scales (missing 
 - **Finance (budget overlap)**: `lo = max(minA, minB)`, `hi = min(maxA, maxB)`, `span = min(rangeA, rangeB)` (≥1).
   - Overlap (`hi ≥ lo`): `70 + 30 × min(1, (hi − lo)/span)`
   - Gap: `70 − ((lo − hi)/span) × 50` (clamped at 0)
-- **Location**: different city → 25; same city and a shared area/preferred locality → 100; same city otherwise → 80.
+- **Location**: different city → 25; same city and a shared area/preferred locality → 100 (a shared locality only counts within the same city); same city otherwise → 80.
 - **Accommodation**: base 70; one "Have a flat" + one "Looking for a flat" → 100; both "Have a flat" → 40; move-in dates >60 days apart −25, >30 days −10; different room type −10.
 - **Food**: same diet 100; veg/vegan vs non-veg 55; otherwise 80; −8 if cooking frequency differs; −10 if shared-cooking answers differ.
 - **Boundaries** = mean(`scale(privacy)`, `scale(quietTime)`) − 10 if "share belongings" answers differ.

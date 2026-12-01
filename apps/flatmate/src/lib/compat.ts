@@ -76,7 +76,7 @@ function dims(a: Habits, b: Habits) {
   const sameCity = !!a.city && lower(a.city) === lower(b.city);
   const locsA = [a.area, ...(da.localities ?? [])].map(lower).filter(Boolean);
   const locsB = [b.area, ...(db.localities ?? [])].map(lower).filter(Boolean);
-  const sharedLoc = locsA.some(l => locsB.includes(l));
+  const sharedLoc = sameCity && locsA.some(l => locsB.includes(l));
   const location = !sameCity ? 25 : sharedLoc ? 100 : 80;
 
   let accommodation = 70;

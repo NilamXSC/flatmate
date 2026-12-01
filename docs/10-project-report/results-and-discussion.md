@@ -3,7 +3,7 @@
 ## Results obtained
 - A working application covering every module in [proposed-system](proposed-system.md), passing static type checking.
 - Algorithm behaviour verified on scripted scenarios ([compatibility-test-cases](../08-testing/compatibility-test-cases.md)): compatible pair → 91, incompatible pair → 53, hard-rule exclusions correct, score symmetric.
-- Two algorithm weaknesses identified (default-value inflation, locality explanation bug).
+- Two algorithm weaknesses identified; the locality explanation bug was fixed and re-tested, default-value inflation remains.
 
 ## Not yet measured
 | Metric | Status |

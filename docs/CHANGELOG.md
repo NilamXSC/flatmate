@@ -2,6 +2,14 @@
 
 Derived from the repository's git history (4 commits) and the work recorded in this project. Versions are informal milestones, not tagged releases.
 
+## [Final check] - 2026-12-01
+### Fixed
+- Compatibility explanation no longer claims a "shared preferred locality" for people in different cities (`compat.ts`).
+### Changed
+- Removed local dev-server cache files (`apps/flatmate/.wrangler/state`) created during RUNBUILD verification.
+### Verified
+- `npm run typecheck` passes; no failed server-function runs in the last 24 h of logs.
+
 ## [RUNBUILD] - 2026-12-01
 ### Documentation
 - Added `docs/RUNBUILD/` (17 guides + index). Verified `npm run dev` (HTTP 200 on port 5173), `npm run build` and `npm run typecheck` in the sandbox.
