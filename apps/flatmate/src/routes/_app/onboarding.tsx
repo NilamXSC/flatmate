@@ -8,7 +8,6 @@ import { z } from 'zod';
 import { cn } from '@project/components/lib/utils';
 import { Button } from '@project/components/ui/button';
 import { Checkbox } from '@project/components/ui/checkbox';
-import { Progress } from '@project/components/ui/progress';
 import { Logo } from '../../components/Logo';
 import { ProfileDetail } from '../../components/ProfileDetail';
 import { fromMe, STEPS, validateProfile, type Errors } from '../../components/form/steps';
@@ -103,16 +102,18 @@ function Onboarding() {
               </button>
             ))}
           </div>
-          <Progress value={pct} className="h-1.5 sm:hidden" aria-label={`${pct}% complete`} />
+          <div className="h-1.5 overflow-hidden rounded-full bg-secondary sm:hidden" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={`${pct}% complete`}>
+            <motion.div className="h-full rounded-full bg-gradient-to-r from-accent to-primary" initial={false} animate={{ width: `${Math.max(pct, 4)}%` }} transition={{ type: 'spring', stiffness: 120, damping: 20 }} />
+          </div>
         </div>
       </header>
 
-      <main className="mx-auto max-w-3xl px-4 pb-40 pt-6">
+      <main className="mx-auto min-w-0 max-w-3xl overflow-x-clip px-4 pb-40 pt-6">
         <p className="text-sm font-semibold text-muted-foreground">Step {step + 1} of {REVIEW + 1} · {pct}% complete</p>
-        <h1 className="mt-1 text-3xl font-extrabold tracking-tight">{S ? S.title : 'Review your profile'}</h1>
+        <motion.h1 key={`t${step}`} initial={reduce ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="mt-1 font-serif text-[clamp(1.75rem,6vw,2.25rem)] font-semibold tracking-tight">{S ? S.title : 'Review your profile'}</motion.h1>
         <p className="mt-1 text-muted-foreground">{S ? S.sub : 'This is how others will see you. Edit any section before publishing.'}</p>
         <AnimatePresence mode="wait" initial={false} custom={dir}>
-          <motion.div key={step} initial={reduce ? false : { opacity: 0, x: 24 * dir }} animate={{ opacity: 1, x: 0 }} exit={reduce ? undefined : { opacity: 0, x: -24 * dir }} transition={{ duration: 0.22 }} className="mt-8">
+          <motion.div key={step} initial={reduce ? { opacity: 0 } : { opacity: 0, x: 40 * dir }} animate={{ opacity: 1, x: 0 }} exit={reduce ? { opacity: 0 } : { opacity: 0, x: -40 * dir }} transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }} className="mt-8">
             {S ? <S.C value={value} onChange={setValue} errors={errors} /> : <Review value={value} onEdit={go} />}
           </motion.div>
         </AnimatePresence>
@@ -127,7 +128,7 @@ function Onboarding() {
       <div className="fixed inset-x-0 bottom-0 z-20 border-t bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
         <div className="mx-auto flex max-w-3xl justify-between gap-3 px-4 py-3">
           <Button variant="ghost" size="lg" disabled={step === 0} onClick={() => go(step - 1)}><ArrowLeft className="mr-1 h-4 w-4" />Back</Button>
-          <Button size="lg" className="rounded-full px-8" onClick={next} disabled={save.isPending && step === REVIEW}>
+          <Button size="lg" className="pressable min-w-0 rounded-full px-6 sm:px-8" onClick={next} disabled={save.isPending && step === REVIEW}>
             {save.isPending && step === REVIEW ? <Loader2 className="h-4 w-4 animate-spin" /> : step < REVIEW ? <>Save & continue<ArrowRight className="ml-1 h-4 w-4" /></> : isNew || me?.published === false ? 'Publish My Profile' : 'Save changes'}
           </Button>
         </div>

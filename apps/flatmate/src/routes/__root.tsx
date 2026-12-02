@@ -6,7 +6,7 @@ import appCss from '../index.css?url';
 
 export const Route = createRootRouteWithContext<ZiteRouterContext>()({
   head: () => ({
-    meta: [{ charSet: 'utf-8' }, { name: 'viewport', content: 'width=device-width, initial-scale=1' }],
+    meta: [{ charSet: 'utf-8' }, { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content' }],
     links: [{ rel: 'stylesheet', href: appCss }],
   }),
   component: Outlet,
@@ -22,7 +22,7 @@ function RootDocument({ children }: { children: ReactNode }) {
       <body>
         <NavigationProgress />
         {children}
-        <Toaster />
+        <Toaster position="top-center" richColors closeButton offset="calc(env(safe-area-inset-top) + 12px)" />
         <Scripts />
       </body>
     </html>

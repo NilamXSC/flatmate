@@ -20,8 +20,8 @@ export function Field({ label, error, children, hint, optional, id }: { label: s
 
 const chip = (on: boolean) =>
   cn(
-    'min-h-10 rounded-full border px-4 py-2 text-sm font-semibold transition-all active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-    on ? 'border-primary bg-primary text-primary-foreground shadow-sm' : 'bg-card hover:border-primary/40 hover:bg-muted',
+    'min-h-11 rounded-full border px-4 py-2 text-sm font-semibold transition-all duration-200 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+    on ? 'border-primary bg-primary text-primary-foreground shadow-md shadow-primary/20 scale-[1.02]' : 'bg-card hover:border-primary/40 hover:bg-muted',
   );
 
 export function Chips<T extends string>({ options, value, onChange, label }: { options: readonly T[]; value?: T; onChange: (v: T) => void; label?: string }) {

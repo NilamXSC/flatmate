@@ -11,7 +11,9 @@ import { matchesQuery } from '../../lib/queries';
 export const Route = createFileRoute('/_app/messages')({
   head: () => ({ meta: [{ title: 'Messages · Flatmate' }] }),
   loader: ({ context }) => context.queryClient.ensureQueryData(matchesQuery),
-  pendingComponent: () => <Skeleton className="h-[70vh] rounded-3xl" />,
+  pendingComponent: () => (
+    <div className="space-y-2">{Array.from({ length: 6 }, (_, i) => <div key={i} className="flex items-center gap-3 p-3"><Skeleton className="h-12 w-12 rounded-full" /><div className="flex-1 space-y-2"><Skeleton className="h-4 w-1/3" /><Skeleton className="h-3 w-2/3" /></div></div>)}</div>
+  ),
   component: Messages,
 });
 
@@ -30,7 +32,7 @@ function Messages() {
   const dq = useDeferredValue(q.toLowerCase());
   const list = data.filter(p => !dq || p.name.toLowerCase().includes(dq) || p.lastMessage?.body.toLowerCase().includes(dq));
   return (
-    <div className="md:grid md:h-[calc(100dvh-8rem)] md:grid-cols-[minmax(260px,320px)_1fr] md:overflow-hidden md:rounded-3xl md:border md:bg-card md:shadow-sm xl:grid-cols-[360px_1fr]">
+    <div className="min-w-0 md:grid md:h-[calc(100dvh-8rem)] md:grid-cols-[minmax(240px,320px)_minmax(0,1fr)] md:overflow-hidden md:rounded-3xl md:border md:bg-card md:shadow-sm xl:grid-cols-[360px_1fr]">
       <div className={cn('md:flex md:min-h-0 md:flex-col md:border-r', id && 'hidden md:flex')}>
         <div className="p-1 pb-3 md:p-4">
           <div className="relative">
@@ -41,8 +43,9 @@ function Messages() {
         {data.length === 0 && <p className="p-5 text-sm text-muted-foreground">Match with someone to start chatting. <Link to="/discover" className="font-semibold text-primary">Go to Discover</Link></p>}
         {data.length > 0 && list.length === 0 && <p className="p-5 text-sm text-muted-foreground">No conversations match “{q}”.</p>}
         <div className="space-y-0.5 px-1 md:flex-1 md:overflow-y-auto md:px-2 md:pb-2">
-          {list.map(p => (
-            <Link key={p.id} to="/messages/$id" params={{ id: p.id }} className="flex items-center gap-3 rounded-2xl p-3 transition-colors hover:bg-muted active:bg-muted" activeProps={{ className: 'bg-secondary hover:bg-secondary' }}>
+          {list.map((p, idx) => (
+            <motion.div key={p.id} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(idx, 10) * 0.03 }}>
+            <Link to="/messages/$id" params={{ id: p.id }} className="pressable flex min-w-0 items-center gap-3 rounded-2xl p-3 hover:bg-muted active:bg-muted" activeProps={{ className: 'bg-secondary hover:bg-secondary' }}>
               <div className="relative shrink-0">
                 <img src={p.photoUrl} alt="" loading="lazy" className="h-12 w-12 rounded-full object-cover" />
                 {p.lastActiveAt && Date.now() - new Date(p.lastActiveAt).getTime() < 15 * 60e3 && <span className="absolute bottom-0 right-0 h-3 w-3 rounded-full bg-emerald-500 ring-2 ring-card" aria-label="Active now" />}
@@ -62,6 +65,7 @@ function Messages() {
                 )}
               </AnimatePresence>
             </Link>
+            </motion.div>
           ))}
         </div>
       </div>

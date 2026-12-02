@@ -6,7 +6,7 @@ import { Loader2, Sparkles } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@project/components/ui/button';
 import { Skeleton } from '@project/components/ui/skeleton';
-import { CompatBars, CompatExplain } from '../../components/Compat';
+import { CompatBars, CompatExplain, CompatRing } from '../../components/Compat';
 import { SwipeButtons, SwipeCard, type SwipeAction } from '../../components/SwipeCard';
 import { MatchCelebration, type MatchInfo } from '../../components/MatchCelebration';
 import { activeCount, DiscoverFiltersSheet } from '../../components/DiscoverFilters';
@@ -19,7 +19,9 @@ export const Route = createFileRoute('/_app/discover')({
   validateSearch: discoverFilters,
   loaderDeps: ({ search }) => search,
   loader: ({ context, deps }) => Promise.all([context.queryClient.ensureQueryData(discoverQuery(deps)), context.queryClient.ensureQueryData(meQuery)]),
-  pendingComponent: () => <Skeleton className="mx-auto h-[560px] max-w-md rounded-3xl" />,
+  pendingComponent: () => (
+    <div className="mx-auto max-w-md space-y-5"><Skeleton className="h-5 w-40" /><Skeleton className="h-[min(calc(100dvh-17rem),620px)] min-h-[380px] rounded-[28px]" /><div className="flex justify-center gap-5"><Skeleton className="h-12 w-12 rounded-full" /><Skeleton className="h-16 w-16 rounded-full" /><Skeleton className="h-16 w-16 rounded-full" /></div></div>
+  ),
   component: Discover,
 });
 
@@ -75,10 +77,22 @@ function Discover() {
     busy.current = false;
   };
   const press = (a: SwipeAction) => {
-    if (!current || busy.current) return; // blocks rapid double taps
+    if (!current || busy.current || match) return; // blocks rapid double taps, and swipes behind the match overlay
     busy.current = true;
     setForced(a);
   };
+  const pressRef = useRef(press);
+  pressRef.current = press;
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement;
+      if (t.closest('input, textarea, select, [role="dialog"]')) return;
+      if (e.key === 'ArrowRight') { e.preventDefault(); pressRef.current('Like'); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); pressRef.current('Pass'); }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
 
   return (
     <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(300px,380px)]">
@@ -90,7 +104,7 @@ function Discover() {
         {me && !me.published && (
           <Link to="/onboarding" search={{ step: 6 }} className="mb-4 block rounded-2xl bg-secondary p-3 text-sm font-semibold text-primary">Your profile is a draft — publish it so others can find you →</Link>
         )}
-        <div className="relative h-[min(calc(100dvh-17rem),620px)] min-h-[420px]">
+        <div className="relative h-[min(calc(100dvh-17rem),620px)] min-h-[380px] touch-pan-y">
           {current ? (
             <AnimatePresence initial={false}>
               {nextUp && <SwipeCard key={nextUp.id} p={nextUp} onDone={() => {}} forced={null} active={false} />}
@@ -101,15 +115,17 @@ function Discover() {
           ) : <Empty />}
         </div>
         <div className="mt-5"><SwipeButtons onSwipe={press} onUndo={() => lastPass && undo.mutate(lastPass)} canUndo={!!lastPass && !undo.isPending} disabled={!current} /></div>
-        <p className="mt-3 text-center text-xs text-muted-foreground">Drag the card, or use the buttons. You can undo your last pass.</p>
+        <p className="mt-3 text-center text-xs text-muted-foreground">Drag the card, use the buttons, or press ← / → on a keyboard. You can undo your last pass.</p>
       </div>
       <AnimatePresence mode="wait">
         {current?.compat && (
-          <motion.aside key={current.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="h-fit space-y-5 rounded-3xl border bg-card p-6 shadow-sm">
+          <motion.aside key={current.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="h-fit min-w-0 space-y-5 rounded-3xl border bg-card p-5 shadow-sm sm:p-6">
             <div>
               <p className="text-sm font-semibold text-muted-foreground">Why {current.name.split(' ')[0]}?</p>
-              <p className="mt-1 text-3xl font-extrabold text-primary">{current.compat.overall}% match</p>
+              <p className="mt-1 font-serif text-3xl font-semibold text-primary">{current.compat.overall}% compatible</p>
+              <p className="text-sm text-muted-foreground">{current.compat.overall >= 80 ? 'Your lifestyles seem to align.' : current.compat.overall >= 60 ? 'A good base — a few things to talk through.' : 'Some real differences worth discussing.'}</p>
             </div>
+            <CompatRing value={current.compat.overall} size={96} stroke={8} className="mx-auto" />
             <CompatExplain compat={current.compat} name={current.name.split(' ')[0]!} />
             <CompatBars compat={current.compat} />
             <Button asChild variant="outline" className="w-full rounded-full"><Link to="/people/$id" params={{ id: current.id }}>View full profile</Link></Button>

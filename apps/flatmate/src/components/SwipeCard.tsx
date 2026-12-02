@@ -18,6 +18,10 @@ export function SwipeCard({ p, onDone, forced, active }: { p: ProfileCard; onDon
   const rotate = useTransform(x, [-300, 300], [-14, 14]);
   const likeOpacity = useTransform(x, [20, THRESHOLD], [0, 1]);
   const passOpacity = useTransform(x, [-THRESHOLD, -20], [1, 0]);
+  const likeScale = useTransform(x, [20, THRESHOLD], [0.7, 1]);
+  const passScale = useTransform(x, [-THRESHOLD, -20], [1, 0.7]);
+  const likeTint = useTransform(x, [0, 220], [0, 0.35]);
+  const passTint = useTransform(x, [-220, 0], [0.35, 0]);
   const flying = useRef(false);
 
   const fly = (a: SwipeAction) => {
@@ -41,6 +45,8 @@ export function SwipeCard({ p, onDone, forced, active }: { p: ProfileCard; onDon
       drag={active ? 'x' : false}
       dragElastic={0.9}
       dragMomentum={false}
+      dragDirectionLock
+      whileDrag={{ scale: 1.02 }}
       style={{ x, rotate }}
       onDragEnd={onDragEnd}
       initial={reduce ? false : { scale: 0.94, y: 12, opacity: 0 }}
@@ -52,15 +58,17 @@ export function SwipeCard({ p, onDone, forced, active }: { p: ProfileCard; onDon
       {p.photoHidden || !p.photoUrl ? (
         <div className="absolute inset-0 grid place-items-center bg-gradient-to-br from-secondary to-primary/30"><Lock className="h-10 w-10 text-primary" /></div>
       ) : (
-        <img src={p.photoUrl} alt="" draggable={false} loading="lazy" className="pointer-events-none absolute inset-0 h-full w-full object-cover" />
+        <img src={p.photoUrl} alt="" draggable={false} decoding="async" loading={active ? 'eager' : 'lazy'} className="pointer-events-none absolute inset-0 h-full w-full object-cover" />
       )}
       <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/15 to-transparent" />
-      <motion.span style={{ opacity: passOpacity }} className="absolute left-5 top-6 -rotate-12 rounded-xl border-[3px] border-white px-3 py-1 text-xl font-extrabold tracking-wider text-white">PASS</motion.span>
-      <motion.span style={{ opacity: likeOpacity }} className="absolute right-5 top-6 rotate-12 rounded-xl border-[3px] border-accent bg-black/10 px-3 py-1 text-xl font-extrabold tracking-wider text-accent">LIKE</motion.span>
+      <motion.div style={{ opacity: likeTint }} className="pointer-events-none absolute inset-0 bg-gradient-to-l from-accent/80 to-transparent" />
+      <motion.div style={{ opacity: passTint }} className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/70 to-transparent" />
+      <motion.span style={{ opacity: passOpacity, scale: passScale }} className="absolute left-5 top-6 -rotate-12 rounded-xl border-[3px] border-white px-3 py-1 text-xl font-extrabold tracking-wider text-white">PASS</motion.span>
+      <motion.span style={{ opacity: likeOpacity, scale: likeScale }} className="absolute right-5 top-6 rotate-12 rounded-xl border-[3px] border-accent bg-black/10 px-3 py-1 text-xl font-extrabold tracking-wider text-accent">LIKE</motion.span>
       <div className="absolute left-4 top-20 rounded-full bg-card/95 p-1 shadow"><CompatRing value={p.compat?.overall ?? 0} size={58} /></div>
       <div className="absolute inset-x-0 bottom-0 p-5 text-white">
         <div className="flex items-center gap-2">
-          <Link to="/people/$id" params={{ id: p.id }} className="text-2xl font-extrabold hover:underline">{p.name}{p.age ? `, ${p.age}` : ''}</Link>
+          <Link to="/people/$id" params={{ id: p.id }} className="text-safe font-serif text-[clamp(1.5rem,6vw,2rem)] font-semibold leading-tight hover:underline">{p.name}{p.age ? `, ${p.age}` : ''}</Link>
           {p.verifiedBadges.length > 0 && <BadgeCheck className="h-5 w-5 text-accent" aria-label="Has verified details" />}
         </div>
         <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm opacity-90">
@@ -81,12 +89,12 @@ export function SwipeCard({ p, onDone, forced, active }: { p: ProfileCard; onDon
 }
 
 export function SwipeButtons({ onSwipe, onUndo, canUndo, disabled }: { onSwipe: (a: SwipeAction) => void; onUndo: () => void; canUndo: boolean; disabled?: boolean }) {
-  const btn = 'grid place-items-center rounded-full shadow-md transition hover:scale-105 active:scale-90 disabled:opacity-40 disabled:hover:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2';
+  const btn = 'grid place-items-center rounded-full shadow-md transition duration-200 hover:scale-105 hover:shadow-lg active:scale-90 disabled:opacity-40 disabled:hover:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2';
   return (
     <div className="flex items-center justify-center gap-5">
       <button disabled={!canUndo} onClick={onUndo} aria-label="Undo last pass" className={`${btn} h-12 w-12 border bg-card`}><RotateCcw className="h-5 w-5 text-amber-600" /></button>
-      <button disabled={disabled} onClick={() => onSwipe('Pass')} aria-label="Pass" className={`${btn} h-16 w-16 border bg-card`}><X className="h-7 w-7 text-muted-foreground" /></button>
-      <button disabled={disabled} onClick={() => onSwipe('Like')} aria-label="Like" className={`${btn} h-16 w-16 bg-primary`}><Heart className="h-7 w-7 fill-accent text-accent" /></button>
+      <button disabled={disabled} onClick={() => onSwipe('Pass')} aria-label="Pass" className={`${btn} h-16 w-16 border bg-card`}><X className="h-7 w-7 text-destructive/80" /></button>
+      <button disabled={disabled} onClick={() => onSwipe('Like')} aria-label="Like" className={`${btn} h-16 w-16 bg-gradient-to-br from-primary to-primary/80 shadow-primary/30`}><Heart className="h-7 w-7 fill-accent text-accent" /></button>
     </div>
   );
 }
