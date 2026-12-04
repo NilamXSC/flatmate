@@ -44,6 +44,6 @@ Full documentation: **[docs/README.md](docs/README.md)**
 Working prototype, type check passing, not yet published. No automated test suite or user study yet - see [known issues](docs/08-testing/known-issues.md).
 
 ## Contributors
-- *Name - Role (to be added)*
-- *Name - Role (to be added)*
-- *Project guide: Name (to be added)*
+- *Nilam Sanjib Chakraborty - Fullstack and Security Dev*
+- *Harshit Badan Goswami - Design and Frontend*
+- *Project guide: Dr. Manjula Kalita (Assistant Professor)*
